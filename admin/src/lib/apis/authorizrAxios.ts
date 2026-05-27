@@ -2,7 +2,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios"
 import { toast } from "react-toastify"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"
+const API_BASE_URL = process.env.SERVER_BASE_URL || "http://localhost:8000/api"
 
 let isRefreshing = false
 let pendingRequests: Array<{

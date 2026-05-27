@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { io, type Socket } from 'socket.io-client'
 
 const baseURL =
-  process.env.NEXT_PUBLIC_SERVER_BASE_URL ||
+  process.env.SERVER_BASE_URL ||
   (process.env.NEXT_PUBLIC_API_URL ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, '') : '') ||
   'http://localhost:8000'
 
