@@ -2,7 +2,7 @@
 import 'server-only' // Đảm bảo không bao giờ import nhầm vào Client
 import { cookies } from 'next/headers'
 
-const API_BASE_URL = process.env.SERVER_BASE_URL || "http://localhost:8000/api"
+const API_BASE_URL = process.env.NEXT_PUBLIC_SERVER_BASE_URL || "http://localhost:8000/api"
 
 export async function fetchServer<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
   try {

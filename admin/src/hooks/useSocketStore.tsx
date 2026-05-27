@@ -1,4 +1,4 @@
-import {create} from 'zustand'
+import { create } from 'zustand'
 import { io, type Socket } from 'socket.io-client'
 
 const baseURL =
