@@ -8,6 +8,7 @@ import { getCorsConfig } from './config/cors.config'
 import path from 'path'
 
 dotenv.config()
+
 export const app = express()
 
 app.use(express.json({ limit: '50mb' }))
