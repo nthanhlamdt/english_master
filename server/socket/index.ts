@@ -8,9 +8,38 @@ export const server = http.createServer(app)
 
 const devOpen = process.env.NODE_ENV === 'development' && process.env.CORS_DEV_MODE === 'true'
 
+const normalizeOrigin = (value?: string) =>
+  value
+    ?.trim()
+    .replace(/^['"`]+|['"`]+$/g, '')
+    .replace(/\/$/, '')
+    .trim()
+
+const addWwwVariants = (origin: string) => {
+  try {
+    const url = new URL(origin)
+    const host = url.hostname
+    const withoutWww = host.startsWith('www.') ? host.slice(4) : host
+    const withWww = host.startsWith('www.') ? host : `www.${host}`
+    const base = `${url.protocol}//`
+    return [`${base}${withoutWww}`, `${base}${withWww}`]
+  } catch {
+    return [origin]
+  }
+}
+
 export const io = new Server(server, {
   cors: {
-    origin: devOpen ? true : [process.env.CLIENT_BASE_URL || '', process.env.ADMIN_BASE_URL || ''],
+    origin: devOpen
+      ? true
+      : Array.from(
+          new Set(
+            [process.env.CLIENT_BASE_URL, process.env.ADMIN_BASE_URL]
+              .map(normalizeOrigin)
+              .filter(Boolean)
+              .flatMap(addWwwVariants),
+          ),
+        ),
     credentials: true,
   },
 })

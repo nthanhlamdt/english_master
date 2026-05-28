@@ -3,6 +3,33 @@ import { JWTUtils } from '../utils/jwt.utils'
 import { AuthService } from '../services/auth.service'
 import { User } from '../models/user.model'
 
+const normalizeOrigin = (value?: string) =>
+  value
+    ?.trim()
+    .replace(/^['"`]+|['"`]+$/g, '')
+    .replace(/\/$/, '')
+    .trim()
+
+const getHostname = (origin: string): string | null => {
+  try {
+    return new URL(origin).hostname.toLowerCase()
+  } catch {
+    return null
+  }
+}
+
+const stripWww = (hostname: string) => (hostname.startsWith('www.') ? hostname.slice(4) : hostname)
+
+const isSameSiteOrigin = (origin: string, base?: string) => {
+  const o = normalizeOrigin(origin)
+  const b = normalizeOrigin(base)
+  if (!o || !b) return false
+  const oh = getHostname(o)
+  const bh = getHostname(b)
+  if (!oh || !bh) return false
+  return stripWww(oh) === stripWww(bh)
+}
+
 function parseCookie(cookieHeader?: string) {
   if (!cookieHeader) return {}
 
@@ -29,11 +56,11 @@ export const socketMiddleware = async (socket: Socket, next: any) => {
     let refreshToken = '' as string
     let tokenRole = '' as 'admin' | 'user' | 'content'
 
-    if (origin?.includes(process.env.CLIENT_BASE_URL!)) {
+    if (origin && isSameSiteOrigin(origin, process.env.CLIENT_BASE_URL)) {
       accessToken = cookies.access_token_user
       refreshToken = cookies.refresh_token_user
       tokenRole = 'user'
-    } else if (origin?.includes(process.env.ADMIN_BASE_URL!)) {
+    } else if (origin && isSameSiteOrigin(origin, process.env.ADMIN_BASE_URL)) {
       accessToken = cookies.access_token_admin
       refreshToken = cookies.refresh_token_admin
 

@@ -1,13 +1,31 @@
 // config/cors.config.ts
 import { CorsOptions } from 'cors'
 
+const normalizeOrigin = (value?: string) =>
+  value
+    ?.trim()
+    .replace(/^['"`]+|['"`]+$/g, '')
+    .replace(/\/$/, '')
+    .trim()
+
+const getHostname = (origin: string): string | null => {
+  try {
+    return new URL(origin).hostname.toLowerCase()
+  } catch {
+    return null
+  }
+}
+
+const stripWww = (hostname: string) => (hostname.startsWith('www.') ? hostname.slice(4) : hostname)
+
 // 🎯 Allowed Origins
 const getAllowedOrigins = (): string[] => {
   const origins = [
-    'http://localhost:3000', 'http://localhost:3001',
+    'http://localhost:3000',
+    'http://localhost:3001',
     'http://127.0.0.1:3000',
-    process.env.ADMIN_BASE_URL,
-    process.env.CLIENT_BASE_URL,
+    normalizeOrigin(process.env.ADMIN_BASE_URL),
+    normalizeOrigin(process.env.CLIENT_BASE_URL),
   ]
 
   // Filter out undefined values
@@ -24,9 +42,20 @@ export const corsOptions: CorsOptions = {
       return callback(null, true)
     }
 
-    // Check if origin is allowed
-    if (allowedOrigins.includes(origin)) {
+    const normalizedOrigin = normalizeOrigin(origin) || origin
+
+    // Check if origin is allowed (exact match)
+    if (allowedOrigins.includes(normalizedOrigin)) {
       return callback(null, true)
+    }
+
+    // Fallback: match by hostname (tự động hỗ trợ www/non-www)
+    const originHost = getHostname(normalizedOrigin)
+    if (originHost) {
+      const allowedHosts = allowedOrigins.map(getHostname).filter(Boolean) as string[]
+      const originComparable = stripWww(originHost)
+      const isHostAllowed = allowedHosts.some((h) => stripWww(h) === originComparable)
+      if (isHostAllowed) return callback(null, true)
     }
 
     callback(new Error('Not allowed by CORS'))
@@ -43,7 +72,7 @@ export const corsOptions: CorsOptions = {
     'Accept',
     'Authorization',
     'Cookie',
-    'Set-Cookie'
+    'Set-Cookie',
   ],
 
   exposedHeaders: ['Set-Cookie'],
