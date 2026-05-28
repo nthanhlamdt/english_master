@@ -1,30 +1,49 @@
 import nodemailer from 'nodemailer'
 import dotenv from 'dotenv'
+import ErrorHandler from '../utils/ErrorHandler'
 
 dotenv.config()
 
-const port = Number(process.env.SMTP_PORT || 587)
-// 465 dùng SSL → secure=true, còn lại (587/25) → secure=false
-const secure = process.env.SMTP_SECURE === 'true' || port === 465
+const getMailConfig = () => {
+  const port = Number(process.env.SMTP_PORT || 587)
+  const secure = process.env.SMTP_SECURE === 'true' || port === 465
+  const host = process.env.SMTP_HOST || ''
+  const user = process.env.SMTP_USER || ''
+  const pass = process.env.SMTP_PASS || ''
+  const from = process.env.EMAIL_FROM || '"ActiveLearning" <no-reply@english-master.com>'
 
-if (!process.env.SMTP_HOST) throw new Error('SMTP_HOST is required')
-if (!process.env.SMTP_USER) throw new Error('SMTP_USER is required')
-if (!process.env.SMTP_PASS) throw new Error('SMTP_PASS is required')
+  return { host, port, secure, user, pass, from }
+}
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST, // vd: 'smtp.gmail.com' | 'smtp.office365.com'
-  port,
-  secure, // 465 -> true, 587 -> false
-  requireTLS: port === 587, // ép dùng STARTTLS cho 587
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-  tls: {
-    minVersion: 'TLSv1.2',
-    // rejectUnauthorized: false,     // chỉ bật nếu chắc chắn cần (môi trường có TLS inspection)
-  },
-})
+let transporter: nodemailer.Transporter | null = null
+
+const getTransporter = () => {
+  if (transporter) return transporter
+
+  const cfg = getMailConfig()
+  if (!cfg.host || !cfg.user || !cfg.pass) {
+    throw new ErrorHandler('Dịch vụ email chưa được cấu hình', 503)
+  }
+
+  transporter = nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: cfg.secure,
+    requireTLS: cfg.port === 587,
+    auth: {
+      user: cfg.user,
+      pass: cfg.pass,
+    },
+    tls: {
+      minVersion: 'TLSv1.2',
+    },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
+  })
+
+  return transporter
+}
 
 export async function sendMail(options: {
   to: string
@@ -32,15 +51,27 @@ export async function sendMail(options: {
   html: string
   from?: string
 }) {
-  const from =
-    options.from || process.env.EMAIL_FROM || '"ActiveLearning" <no-reply@english-master.com>'
-  // await transporter.verify() // có thể bật lúc khởi động để test cấu hình
-  await transporter.sendMail({
+  const cfg = getMailConfig()
+  const from = options.from || cfg.from
+
+  const timeoutMs = 20_000
+  const mailPromise = getTransporter().sendMail({
     from,
     to: options.to,
     subject: options.subject,
     html: options.html,
   })
+
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    setTimeout(() => reject(new ErrorHandler('Gửi email bị timeout', 504)), timeoutMs)
+  })
+
+  try {
+    await Promise.race([mailPromise, timeoutPromise])
+  } catch (err: any) {
+    if (err instanceof ErrorHandler) throw err
+    throw new ErrorHandler('Không thể gửi email lúc này', 503)
+  }
 }
 
 export default transporter

@@ -160,18 +160,25 @@ export class AuthService {
     await user.save()
 
     const resetUrl = `${process.env.CLIENT_BASE_URL || 'http://localhost:3000'}/reset-password?token=${token}`
-    await sendMail({
-      to: email,
-      subject: 'Đặt lại mật khẩu',
-      html: `
-        <div style="font-family:Arial,sans-serif;line-height:1.6">
-          <h2>Yêu cầu đặt lại mật khẩu</h2>
-          <p>Nhấn vào liên kết sau để đặt lại mật khẩu (hết hạn sau 1 giờ):</p>
-          <p><a href="${resetUrl}">${resetUrl}</a></p>
-          <p>Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>
-        </div>
-      `,
-    })
+    try {
+      await sendMail({
+        to: email,
+        subject: 'Đặt lại mật khẩu',
+        html: `
+          <div style="font-family:Arial,sans-serif;line-height:1.6">
+            <h2>Yêu cầu đặt lại mật khẩu</h2>
+            <p>Nhấn vào liên kết sau để đặt lại mật khẩu (hết hạn sau 1 giờ):</p>
+            <p><a href="${resetUrl}">${resetUrl}</a></p>
+            <p>Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>
+          </div>
+        `,
+      })
+    } catch {
+      user.resetPasswordToken = null as any
+      user.resetPasswordExpires = null as any
+      await user.save()
+      throw new ErrorHandler('Không thể gửi email đặt lại mật khẩu lúc này', 503)
+    }
 
     return { message: 'Nếu email tồn tại, chúng tôi sẽ gửi hướng dẫn đặt lại.' }
   }
