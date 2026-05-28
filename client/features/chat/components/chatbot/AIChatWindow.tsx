@@ -49,7 +49,7 @@ export default function AIChatWindow({ onClose, setOpenChat }: AIChatWindowProps
   }
 
   return (
-    <div className={`max-w-[80vw] max-h-[80vh] fixed bottom-4 right-6 z-[2000] flex h-[600px] w-96 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900 ${openChat === 'ai' ? 'block' : 'hidden'}`}>
+    <div className={`max-w-[90vw] max-h-[90vh] fixed bottom-4 right-6 z-[2000] flex h-[600px] w-96 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900 ${openChat === 'ai' ? 'block' : 'hidden'}`}>
       <AIChatHeader onMinimize={() => setIsMinimized(true)} onClose={onClose} />
 
       <div className="flex-shrink-0 border-b border-gray-200 bg-purple-50 px-4 py-2 text-[11px] text-purple-700 dark:border-purple-800 dark:bg-purple-900/20 dark:text-purple-300">
