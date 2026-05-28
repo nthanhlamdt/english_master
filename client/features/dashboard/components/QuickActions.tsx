@@ -10,7 +10,7 @@ interface QuickActionsProps {
 export function QuickActions({ dailySuggestion, isLoading }: QuickActionsProps) {
 
   return (
-    <div className="xl:col-span-2 bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 shadow-sm">
+    <div className="md:col-span-2 bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 shadow-sm">
       <div className="flex items-start justify-between gap-4 mb-5">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-white mb-1">
