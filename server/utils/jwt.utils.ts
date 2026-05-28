@@ -1,4 +1,5 @@
-import jwt from "jsonwebtoken";
+import jwt from 'jsonwebtoken'
+import ErrorHandler from './ErrorHandler'
 require('dotenv').config()
 
 export class JWTUtils {
@@ -7,7 +8,9 @@ export class JWTUtils {
     return jwt.sign(
       { userId },
       process.env.JWT_SECRET as string,
-      { expiresIn: (process.env.JWT_EXPIRES_IN as unknown as number) * 60 * 1000 || 30 * 60 * 1000 } //Hết hạn sau 30 phút
+      {
+        expiresIn: (process.env.JWT_EXPIRES_IN as unknown as number) * 60 * 1000 || 30 * 60 * 1000,
+      }, //Hết hạn sau 30 phút
     )
   }
 
@@ -16,15 +19,22 @@ export class JWTUtils {
     return jwt.sign(
       { userId },
       process.env.JWT_REFRESH_SECRET as string,
-      { expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN as unknown as number) * 24 * 60 * 60 * 1000 || 7 * 24 * 60 * 60 * 1000 } //Hết hạn sau 7 ngày
+      {
+        expiresIn:
+          (process.env.JWT_REFRESH_EXPIRES_IN as unknown as number) * 24 * 60 * 60 * 1000 ||
+          7 * 24 * 60 * 60 * 1000,
+      }, //Hết hạn sau 7 ngày
     )
   }
   // Kiểm tra Access Token có hợp lệ không
   static verifyAccessToken(token: string): any {
     try {
-      return jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
-    } catch (error) {
-      throw new Error('Access Token không hợp lệ');
+      return jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key')
+    } catch (error: any) {
+      if (error?.name === 'TokenExpiredError') {
+        throw new ErrorHandler('Vui lòng đăng nhập', 410)
+      }
+      throw new ErrorHandler('Vui lòng đăng nhập', 401)
     }
   }
 
@@ -32,9 +42,11 @@ export class JWTUtils {
   static verifyRefreshToken(token: string): any {
     try {
       return jwt.verify(token, process.env.JWT_REFRESH_SECRET || '')
-    }
-    catch (error) {
-      throw new Error('Refresh Token không hợp lệ');
+    } catch (error: any) {
+      if (error?.name === 'TokenExpiredError') {
+        throw new ErrorHandler('Vui lòng đăng nhập', 401)
+      }
+      throw new ErrorHandler('Vui lòng đăng nhập', 401)
     }
   }
 }

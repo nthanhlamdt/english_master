@@ -57,7 +57,7 @@ export default function HumanChatWindow({ onClose, setOpenChat }: HumanChatWindo
   }
 
   return (
-    <div className={`fixed bottom-4 right-6 z-[2000] flex h-[600px] w-[400px] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl dark:border-gray-800 dark:bg-gray-900 animate-in slide-in-from-bottom-4 duration-300 ${openChat === 'human' ? 'flex' : 'hidden'}`}>
+    <div className={`max-w-[90vw] max-h-[90vh]  fixed bottom-4 right-6 z-[2000] flex h-[600px] w-[400px] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl dark:border-gray-800 dark:bg-gray-900 animate-in slide-in-from-bottom-4 duration-300 ${openChat === 'human' ? 'flex' : 'hidden'}`}>
       <HumanChatHeader onMinimize={() => setIsMinimized(true)} onClose={onClose} />
 
       <div className="flex-shrink-0 border-b border-indigo-50 bg-indigo-50/30 px-4 py-2 text-[11px] text-indigo-700 font-bold dark:border-indigo-800 dark:bg-indigo-900/20 dark:text-indigo-300">

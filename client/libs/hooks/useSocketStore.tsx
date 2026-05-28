@@ -1,10 +1,14 @@
 import { create } from 'zustand'
 import { io, type Socket } from 'socket.io-client'
 
-const baseURL =
+const normalizeSocketBaseUrl = (value: string) => value.replace(/\/api\/?$/, '').replace(/\/$/, '')
+
+const rawBaseUrl =
   process.env.NEXT_PUBLIC_SERVER_BASE_URL ||
-  (process.env.NEXT_PUBLIC_API_URL ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, '') : '') ||
-  'http://localhost:8000/api'
+  process.env.NEXT_PUBLIC_API_URL ||
+  'http://localhost:8000'
+
+const baseURL = normalizeSocketBaseUrl(rawBaseUrl)
 
 export interface SocketState {
   socket: Socket | null
