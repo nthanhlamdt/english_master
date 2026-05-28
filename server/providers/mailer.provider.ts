@@ -36,6 +36,7 @@ const getTransporter = () => {
     },
     tls: {
       minVersion: 'TLSv1.2',
+      servername: cfg.host,
     },
     connectionTimeout: 10_000,
     greetingTimeout: 10_000,
@@ -70,6 +71,14 @@ export async function sendMail(options: {
     await Promise.race([mailPromise, timeoutPromise])
   } catch (err: any) {
     if (err instanceof ErrorHandler) throw err
+    const code = typeof err?.code === 'string' && err.code.trim() ? err.code.trim() : ''
+    const responseCode = typeof err?.responseCode === 'number' ? String(err.responseCode) : ''
+    const hint = [code, responseCode].filter(Boolean).join(':')
+    if (code || responseCode) {
+      console.error('sendMail failed', { code, responseCode, message: err?.message })
+      throw new ErrorHandler(`Không thể gửi email lúc này (${hint})`, 503)
+    }
+    console.error('sendMail failed', { message: err?.message })
     throw new ErrorHandler('Không thể gửi email lúc này', 503)
   }
 }
