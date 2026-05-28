@@ -35,13 +35,18 @@ const getCookieDomain = (): string | undefined => {
   }
 }
 
+const getSameSite = () => {
+  if (process.env.NODE_ENV === 'production') return 'none' as const
+  return 'lax' as const
+}
+
 export class CookieUtil {
   // Đặt Access Token vào cookie
   static setAccessTokenCookie(res: Response, token: string, role: 'admin' | 'user' | 'content') {
     res.cookie(`access_token_${role}`, token, {
       httpOnly: true, // Không thể truy cập từ client (chống XSS)
       secure: process.env.NODE_ENV === 'production', // Chỉ gửi qua HTTPS ở production
-      sameSite: 'lax', // Ngăn chặn CSRF
+      sameSite: getSameSite(),
       domain: getCookieDomain(),
       maxAge: (process.env.JWT_EXPIRES_IN as unknown as number) * 60 * 1000 || 30 * 60 * 1000, //Hết hạn sau 30 phút
       path: '/', // Áp dụng cho tất cả đường dẫn
@@ -53,7 +58,7 @@ export class CookieUtil {
     res.cookie(`refresh_token_${role}`, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      sameSite: getSameSite(),
       domain: getCookieDomain(),
       maxAge:
         (process.env.JWT_REFRESH_EXPIRES_IN as unknown as number) * 24 * 60 * 60 * 1000 ||
