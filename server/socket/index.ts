@@ -37,7 +37,7 @@ export const io = new Server(server, {
             [process.env.CLIENT_BASE_URL, process.env.ADMIN_BASE_URL]
               .map(normalizeOrigin)
               .filter(Boolean)
-              .flatMap(addWwwVariants),
+              .flatMap((origin) => (origin ? addWwwVariants(origin) : [])),
           ),
         ),
     credentials: true,
