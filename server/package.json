@@ -49,6 +49,7 @@
     "path-to-regexp": "^8.2.0",
     "probe-image-size": "^7.2.3",
     "react-dropzone": "^14.3.8",
+    "resend": "^6.12.4",
     "socket.io": "^4.8.3",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.8.3",
