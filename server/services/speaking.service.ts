@@ -209,12 +209,17 @@ export class SpeakingService {
         let existing = await Speaking.findOne({ title: { $regex: `^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' } })
 
         if (existing) {
+          if (!existing.orderIndex) {
+            existing.orderIndex = await Speaking.countDocuments() + 1
+          }
+
           existing.description = description
           existing.videoUrl = videoUrlId as any
           existing.isVipRequired = isVipRequired
           existing.isActive = isActive
           existing.level = level
           existing.updatedBy = new mongoose.Types.ObjectId(userId) as any
+
           await existing.save()
           updated++
         } else {
@@ -228,32 +233,6 @@ export class SpeakingService {
             createdBy: new mongoose.Types.ObjectId(userId)
           })
           created++
-        }
-
-        if (data.subtitles && Array.isArray(data.subtitles)) {
-          const media = await Media.findById(videoUrlId)
-          if (media) {
-            const normalizedSubtitles = data.subtitles.map((sub: any) => ({
-              start: normalizeString(sub.start),
-              end: normalizeString(sub.end),
-              english: normalizeString(sub.english || sub.sentence),
-              phonetic: normalizeString(sub.phonetic),
-              vietnamese: normalizeString(sub.vietnamese),
-              raw: normalizeString(sub.raw)
-            }))
-
-            if (media.subtitles && media.subtitles.length > 0) {
-              media.subtitles[0].preview = normalizedSubtitles
-            } else {
-              media.subtitles = media.subtitles || []
-              media.subtitles.push({
-                label: 'Main Subtitles',
-                fileUrl: '',
-                preview: normalizedSubtitles
-              })
-            }
-            await media.save()
-          }
         }
 
       } catch (e: any) {

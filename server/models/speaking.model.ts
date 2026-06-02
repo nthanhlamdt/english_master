@@ -60,11 +60,7 @@ const speakingSchema = new Schema<ISpeaking>({
     enum: ["A1", "A2", "B1", "B2", "C1", "C2"],
     default: "A1",
   },
-  orderIndex: {
-    type: Number,
-    required: [true, 'Order index is required'],
-    min: [1, 'Order index must be greater than 0']
-  },
+  orderIndex: { type: Number, index: true, unique: true },
   isActive: {
     type: Boolean,
     default: false
@@ -92,6 +88,35 @@ speakingSchema.index({ isActive: 1 });
 speakingSchema.index({ createdBy: 1 });
 speakingSchema.index({ createdAt: -1 });
 speakingSchema.index({ orderIndex: 1 });
+
+speakingSchema.pre('validate', async function (this: ISpeaking, next) {
+  if (!this.orderIndex) {
+    const last = await Speaking.findOne().sort({ orderIndex: -1 }).select('orderIndex')
+    this.orderIndex = last?.orderIndex ? last.orderIndex + 1 : 1
+  }
+  next()
+})
+
+speakingSchema.pre('insertMany', async function (next, docs: ISpeaking[]) {
+  if (!Array.isArray(docs) || docs.length === 0) return next()
+  const start = await Speaking.countDocuments();
+  for (let i = 0; i < docs.length; i++) {
+    if (!(docs[i] as any).orderIndex) (docs[i] as any).orderIndex = start + i + 1;
+  }
+  next()
+});
+
+// Middleware để cập nhật lại thứ tự sau khi xóa
+speakingSchema.post('findOneAndDelete', async function (doc) {
+  if (doc) {
+    // Giảm orderIndex của các writing có orderIndex > writing bị xóa
+    await Speaking.updateMany(
+      { orderIndex: { $gt: doc.orderIndex } },
+      { $inc: { orderIndex: -1 } }
+    )
+  }
+})
+
 
 // Plugin mongoose-paginate-v2
 speakingSchema.plugin(mongoosePaginate);
