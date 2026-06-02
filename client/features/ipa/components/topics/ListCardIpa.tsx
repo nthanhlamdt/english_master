@@ -57,11 +57,36 @@ export function ListCardIpa({ ipaList }: ListCardIpaProps) {
     const ipa = getIpaBySymbol(symbol);
 
     if (!ipa) {
-      return;
+      return <div className="h-[74px] rounded-lg border border-dashed border-slate-200 bg-slate-50/70" />;
     }
 
-    return (<CardIpa _id={ipa._id} sound={ipa.sound} soundType={ipa.soundType} examples={ipa.examples} progress={ipa.progress} />);
+    return (
+      <CardIpa
+        _id={ipa._id}
+        sound={ipa.sound}
+        soundType={ipa.soundType}
+        examples={ipa.examples}
+        progress={ipa.progress}
+        compactMobile
+      />
+    );
   };
+
+  const renderMobileSection = (title: string, symbols: string[], columnsClassName: string) => (
+    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-700">{title}</h3>
+        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{symbols.length} âm</span>
+      </div>
+      <div className={`grid gap-2 ${columnsClassName}`}>
+        {symbols.map((symbol) => (
+          <div key={`mobile-${title}-${symbol}`}>
+            {renderIpaCell(symbol)}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 
   if (ipaConsonant.length === 0 && ipaVowel.length === 0 && ipaDiphthong.length === 0) {
     return (
@@ -83,63 +108,71 @@ export function ListCardIpa({ ipaList }: ListCardIpaProps) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl bg-white xl:px-10">
-      <table className="min-w-[980px] w-full border-collapse text-center">
-        <thead>
-          <tr className="bg-gray-100 text-sm font-semibold text-gray-800">
-            <th className="w-14" />
-            <th colSpan={4} className="py-5 mx-1 text-md md:text-xl uppercase">Nguyên âm đơn</th>
-            <th colSpan={3} className="py-5 mx-1 text-md md:text-xl uppercase">Nguyên âm đôi</th>
-          </tr>
-        </thead>
+    <div className="rounded-2xl">
+      <div className="space-y-3 lg:hidden">
+        {renderMobileSection('Nguyên âm đơn', MONOPHTHONG_ROWS.flat(), 'grid-cols-3')}
+        {renderMobileSection('Nguyên âm đôi', DIPHTHONG_ROWS.flat(), 'grid-cols-3')}
+        {renderMobileSection('Phụ âm', CONSONANT_ROWS.flat(), 'grid-cols-3')}
+      </div>
 
-        <tbody>
-          {MONOPHTHONG_ROWS.map((monoRow, rowIndex) => (
-            <tr key={`vowels-${rowIndex}`}>
-              {rowIndex === 0 && (
-                <td
-                  rowSpan={3}
-                  className="bg-[#ececec] align-middle"
-                >
-                  <span className="[writing-mode:vertical-rl] uppercase rotate-180 text-md md:text-xl font-semibold tracking-wide">
-                    NGUYÊN ÂM
-                  </span>
-                </td>
-              )}
-              {monoRow.map(symbol => (
-                <td key={`mono-${rowIndex}-${symbol}`} className="p-1">
-                  {renderIpaCell(symbol)}
-                </td>
-              ))}
-              {DIPHTHONG_ROWS[rowIndex].map(symbol => (
-                <td key={`diph-${rowIndex}-${symbol}`} className="p-1">
-                  {renderIpaCell(symbol)}
-                </td>
-              ))}
+      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+        <table className="w-full min-w-[980px] border-collapse text-center">
+          <thead>
+            <tr className="bg-slate-50 text-sm font-semibold text-slate-700">
+              <th className="w-10" />
+              <th colSpan={4} className="py-1 text-base uppercase lg:text-lg">Nguyên âm đơn</th>
+              <th colSpan={3} className="py-1 text-base uppercase lg:text-lg">Nguyên âm đôi</th>
             </tr>
-          ))}
+          </thead>
 
-          {CONSONANT_ROWS.map((row, rowIndex) => (
-            <tr key={`consonants-${rowIndex}`} >
-              {rowIndex === 0 && (
-                <td
-                  rowSpan={3}
-                  className="bg-[#f5f5aa] align-middle"
-                >
-                  <span className="[writing-mode:vertical-rl] uppercase rotate-180 text-md md:text-xl font-semibold tracking-wide">
-                    PHỤ ÂM
-                  </span>
-                </td>
-              )}
-              {row.map(symbol => (
-                <td key={`cons-${rowIndex}-${symbol}`} className="p-1">
-                  {renderIpaCell(symbol)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+          <tbody>
+            {MONOPHTHONG_ROWS.map((monoRow, rowIndex) => (
+              <tr key={`vowels-${rowIndex}`}>
+                {rowIndex === 0 && (
+                  <td
+                    rowSpan={3}
+                    className="align-middle bg-slate-100"
+                  >
+                    <span className="[writing-mode:vertical-rl] rotate-180 text-base font-semibold uppercase tracking-wide lg:text-lg">
+                      NGUYÊN ÂM
+                    </span>
+                  </td>
+                )}
+                {monoRow.map(symbol => (
+                  <td key={`mono-${rowIndex}-${symbol}`} className="max-w-[60px] border-b border-slate-100 p-1.5">
+                    {renderIpaCell(symbol)}
+                  </td>
+                ))}
+                {DIPHTHONG_ROWS[rowIndex].map(symbol => (
+                  <td key={`diph-${rowIndex}-${symbol}`} className="border-b border-slate-100 p-1.5">
+                    {renderIpaCell(symbol)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+
+            {CONSONANT_ROWS.map((row, rowIndex) => (
+              <tr key={`consonants-${rowIndex}`} >
+                {rowIndex === 0 && (
+                  <td
+                    rowSpan={3}
+                    className="align-middle bg-amber-100/70"
+                  >
+                    <span className="[writing-mode:vertical-rl] rotate-180 text-base font-semibold uppercase tracking-wide lg:text-lg">
+                      PHỤ ÂM
+                    </span>
+                  </td>
+                )}
+                {row.map(symbol => (
+                  <td key={`cons-${rowIndex}-${symbol}`} className="border-b border-slate-100 p-1.5">
+                    {renderIpaCell(symbol)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

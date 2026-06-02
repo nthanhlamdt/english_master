@@ -1,20 +1,23 @@
 'use client'
 
 import { forwardRef, useEffect, useState, useCallback, useMemo } from 'react'
-import { Bot } from 'lucide-react'
+import { Bot, Crown } from 'lucide-react'
 import DOMPurify from 'dompurify'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
+import { UpgradeDialog } from '@/components/common/upgrades'
+import { Button } from '@/components/ui/button'
 
 interface AIChatMessageListProps {
-  messages: { role: 'user' | 'assistant'; content: string }[]
+  messages: { role: 'user' | 'assistant'; content: string; isVipRequired?: boolean }[]
   isTyping: boolean
 }
 
 const AIChatMessageList = forwardRef<HTMLDivElement, AIChatMessageListProps>(
   ({ messages, isTyping }, ref) => {
     const [submittedExercises, setSubmittedExercises] = useState<Set<string>>(new Set())
+    const [isUpgradeDialogOpen, setIsUpgradeDialogOpen] = useState(false)
 
     const hasExerciseHtml = (content: string) =>
       typeof content === 'string' && content.includes('class="ai-exercise"')
@@ -297,7 +300,7 @@ const AIChatMessageList = forwardRef<HTMLDivElement, AIChatMessageListProps>(
     }, [gradeExercise, submittedExercises])
 
     return (
-      <div className="flex-1 space-y-2 overflow-y-auto bg-gray-50 p-2 dark:bg-gray-950 min-h-0">
+      <div className="flex-1 space-y-2 overflow-y-auto bg-gray-50 p-2 dark:bg-gray-950 min-h-0" ref={ref}>
         {messages.map((m, index) => (
           <div key={`${m.role}-${index}`} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[95%] ${m.role === 'user' ? 'order-2' : 'order-1'}`}>
@@ -318,23 +321,37 @@ const AIChatMessageList = forwardRef<HTMLDivElement, AIChatMessageListProps>(
                     {m.content}
                   </p>
                 ) : (
-                  <div
-                    className="text-sm leading-relaxed prose prose-sm max-w-none dark:prose-invert [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:my-2 [&_ol]:my-2 [&_li]:my-1 [&_.ai-exercise]:my-3 [&_.ai-exercise]:p-3 [&_.ai-exercise]:rounded-xl [&_.ai-exercise]:border [&_.ai-exercise]:border-gray-200 [&_.ai-exercise]:dark:border-gray-700 [&_.ai-exercise]:bg-white [&_.ai-exercise]:dark:bg-gray-800 [&_.ai-exercise]:shadow-sm [&_.ai-exercise-question]:mb-2.5 [&_.ai-exercise-question]:last:mb-0 [&_.ai-exercise-question]:p-3 [&_.ai-exercise-question]:rounded-lg [&_.ai-exercise-question]:border [&_.ai-exercise-question]:border-gray-100 [&_.ai-exercise-question]:dark:border-gray-800 [&_.ai-exercise-question]:bg-gradient-to-br [&_.ai-exercise-question]:from-gray-50 [&_.ai-exercise-question]:to-white [&_.ai-exercise-question]:dark:from-gray-900/50 [&_.ai-exercise-question]:dark:to-gray-800/30 [&_.ai-exercise-text]:text-sm [&_.ai-exercise-text]:font-medium [&_.ai-exercise-text]:text-gray-900 [&_.ai-exercise-text]:dark:text-gray-100 [&_.ai-exercise-text]:mb-1.5 [&_.ai-exercise-options]:space-y-1.5 [&_.ai-exercise-options]:mt-1.5 [&_.ai-exercise-option]:flex [&_.ai-exercise-option]:items-center [&_.ai-exercise-option]:gap-2.5 [&_.ai-exercise-option]:p-2 [&_.ai-exercise-option]:rounded-md [&_.ai-exercise-option]:border [&_.ai-exercise-option]:border-gray-200 [&_.ai-exercise-option]:dark:border-gray-700 [&_.ai-exercise-option]:bg-white [&_.ai-exercise-option]:dark:bg-gray-800 [&_.ai-exercise-option]:cursor-pointer [&_.ai-exercise-option]:transition-all [&_.ai-exercise-option]:hover:border-purple-400 [&_.ai-exercise-option]:hover:bg-purple-50/50 [&_.ai-exercise-option]:dark:hover:border-purple-600 [&_.ai-exercise-option]:dark:hover:bg-purple-900/20 [&_.ai-exercise-option_input:checked+span]:border-purple-500 [&_.ai-exercise-option_input:checked+span]:bg-purple-50 [&_.ai-exercise-option_input:checked+span]:dark:bg-purple-900/20 [&_.ai-exercise-input]:w-full [&_.ai-exercise-input]:px-3 [&_.ai-exercise-input]:py-2 [&_.ai-exercise-input]:text-sm [&_.ai-exercise-input]:border [&_.ai-exercise-input]:border-gray-300 [&_.ai-exercise-input]:dark:border-gray-600 [&_.ai-exercise-input]:rounded-md [&_.ai-exercise-input]:bg-white [&_.ai-exercise-input]:dark:bg-gray-800 [&_.ai-exercise-input]:focus:outline-none [&_.ai-exercise-input]:focus:border-purple-500 [&_.ai-exercise-input]:focus:ring-2 [&_.ai-exercise-input]:focus:ring-purple-500/20 [&_.ai-exercise-submit]:w-full [&_.ai-exercise-submit]:mt-3 [&_.ai-exercise-submit]:px-3 [&_.ai-exercise-submit]:py-2 [&_.ai-exercise-submit]:bg-gradient-to-r [&_.ai-exercise-submit]:from-purple-600 [&_.ai-exercise-submit]:to-purple-700 [&_.ai-exercise-submit]:hover:from-purple-700 [&_.ai-exercise-submit]:hover:to-purple-800 [&_.ai-exercise-submit]:text-white [&_.ai-exercise-submit]:text-sm [&_.ai-exercise-submit]:font-semibold [&_.ai-exercise-submit]:rounded-lg [&_.ai-exercise-submit]:transition-all [&_.ai-exercise-submit]:shadow-sm [&_.ai-exercise-submit]:hover:shadow-md [&_.ai-exercise-submit]:disabled:opacity-50 [&_.ai-exercise-submit]:disabled:cursor-not-allowed [&_.ai-exercise-result]:mt-3"
-                  >
-                    {hasExerciseHtml(m.content) ? (
-                      <div
-                        dangerouslySetInnerHTML={{
-                          __html: sanitizeHtml(m.content),
-                        }}
-                      />
-                    ) : (
-                      <ReactMarkdown
-                        remarkPlugins={[remarkGfm]}
-                        rehypePlugins={[rehypeRaw]}
-                        components={markdownComponents}
-                      >
-                        {m.content}
-                      </ReactMarkdown>
+                  <div className="flex flex-col gap-2">
+                    <div
+                      className="text-sm leading-relaxed prose prose-sm max-w-none dark:prose-invert [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:my-2 [&_ol]:my-2 [&_li]:my-1 [&_.ai-exercise]:my-3 [&_.ai-exercise]:p-3 [&_.ai-exercise]:rounded-xl [&_.ai-exercise]:border [&_.ai-exercise]:border-gray-200 [&_.ai-exercise]:dark:border-gray-700 [&_.ai-exercise]:bg-white [&_.ai-exercise]:dark:bg-gray-800 [&_.ai-exercise]:shadow-sm [&_.ai-exercise-question]:mb-2.5 [&_.ai-exercise-question]:last:mb-0 [&_.ai-exercise-question]:p-3 [&_.ai-exercise-question]:rounded-lg [&_.ai-exercise-question]:border [&_.ai-exercise-question]:border-gray-100 [&_.ai-exercise-question]:dark:border-gray-800 [&_.ai-exercise-question]:bg-gradient-to-br [&_.ai-exercise-question]:from-gray-50 [&_.ai-exercise-question]:to-white [&_.ai-exercise-question]:dark:from-gray-900/50 [&_.ai-exercise-question]:dark:to-gray-800/30 [&_.ai-exercise-text]:text-sm [&_.ai-exercise-text]:font-medium [&_.ai-exercise-text]:text-gray-900 [&_.ai-exercise-text]:dark:text-gray-100 [&_.ai-exercise-text]:mb-1.5 [&_.ai-exercise-options]:space-y-1.5 [&_.ai-exercise-options]:mt-1.5 [&_.ai-exercise-option]:flex [&_.ai-exercise-option]:items-center [&_.ai-exercise-option]:gap-2.5 [&_.ai-exercise-option]:p-2 [&_.ai-exercise-option]:rounded-md [&_.ai-exercise-option]:border [&_.ai-exercise-option]:border-gray-200 [&_.ai-exercise-option]:dark:border-gray-700 [&_.ai-exercise-option]:bg-white [&_.ai-exercise-option]:dark:bg-gray-800 [&_.ai-exercise-option]:cursor-pointer [&_.ai-exercise-option]:transition-all [&_.ai-exercise-option]:hover:border-purple-400 [&_.ai-exercise-option]:hover:bg-purple-50/50 [&_.ai-exercise-option]:dark:hover:border-purple-600 [&_.ai-exercise-option]:dark:hover:bg-purple-900/20 [&_.ai-exercise-option_input:checked+span]:border-purple-500 [&_.ai-exercise-option_input:checked+span]:bg-purple-50 [&_.ai-exercise-option_input:checked+span]:dark:bg-purple-900/20 [&_.ai-exercise-input]:w-full [&_.ai-exercise-input]:px-3 [&_.ai-exercise-input]:py-2 [&_.ai-exercise-input]:text-sm [&_.ai-exercise-input]:border [&_.ai-exercise-input]:border-gray-300 [&_.ai-exercise-input]:dark:border-gray-600 [&_.ai-exercise-input]:rounded-md [&_.ai-exercise-input]:bg-white [&_.ai-exercise-input]:dark:bg-gray-800 [&_.ai-exercise-input]:focus:outline-none [&_.ai-exercise-input]:focus:border-purple-500 [&_.ai-exercise-input]:focus:ring-2 [&_.ai-exercise-input]:focus:ring-purple-500/20 [&_.ai-exercise-submit]:w-full [&_.ai-exercise-submit]:mt-3 [&_.ai-exercise-submit]:px-3 [&_.ai-exercise-submit]:py-2 [&_.ai-exercise-submit]:bg-gradient-to-r [&_.ai-exercise-submit]:from-purple-600 [&_.ai-exercise-submit]:to-purple-700 [&_.ai-exercise-submit]:hover:from-purple-700 [&_.ai-exercise-submit]:hover:to-purple-800 [&_.ai-exercise-submit]:text-white [&_.ai-exercise-submit]:text-sm [&_.ai-exercise-submit]:font-semibold [&_.ai-exercise-submit]:rounded-lg [&_.ai-exercise-submit]:transition-all [&_.ai-exercise-submit]:shadow-sm [&_.ai-exercise-submit]:hover:shadow-md [&_.ai-exercise-submit]:disabled:opacity-50 [&_.ai-exercise-submit]:disabled:cursor-not-allowed [&_.ai-exercise-result]:mt-3"
+                    >
+                      {hasExerciseHtml(m.content) ? (
+                        <div
+                          dangerouslySetInnerHTML={{
+                            __html: sanitizeHtml(m.content),
+                          }}
+                        />
+                      ) : (
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          rehypePlugins={[rehypeRaw]}
+                          components={markdownComponents}
+                        >
+                          {m.content}
+                        </ReactMarkdown>
+                      )}
+                    </div>
+                    {m.isVipRequired && (
+                      <div className="mt-1 border-t border-amber-100 pt-2 dark:border-amber-900/30">
+                        <Button
+                          onClick={() => setIsUpgradeDialogOpen(true)}
+                          size="sm"
+                          className="h-8 w-full bg-gradient-to-r from-amber-500 to-orange-500 text-[11px] font-bold text-white hover:from-amber-600 hover:to-orange-600 shadow-sm"
+                        >
+                          <Crown className="mr-1.5 h-3 w-3" />
+                          Nâng cấp VIP ngay
+                        </Button>
+                      </div>
                     )}
                   </div>
                 )}
@@ -346,6 +363,11 @@ const AIChatMessageList = forwardRef<HTMLDivElement, AIChatMessageListProps>(
           </div>
 
         ))}
+
+        <UpgradeDialog
+          open={isUpgradeDialogOpen}
+          onClose={() => setIsUpgradeDialogOpen(false)}
+        />
 
         {isTyping && (
           <div className="flex items-center gap-2">
@@ -359,8 +381,6 @@ const AIChatMessageList = forwardRef<HTMLDivElement, AIChatMessageListProps>(
             </div>
           </div>
         )}
-
-        <div ref={ref} />
       </div>
     )
   }

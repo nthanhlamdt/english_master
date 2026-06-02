@@ -1,13 +1,16 @@
-// ErrorHandler giúp tạo lỗi có message + statusCode.
-// Kế thừa từ Error, nên có thể dùng như một lỗi thông thường.
-// Kết hợp với ErrorMiddleware để xử lý lỗi trong Express dễ dàng hơn.
-
 class ErrorHandler extends Error {
   statusCode: number
+  code?: string
 
-  constructor(message: any, statusCode: number) {
+  constructor(
+    message: string,
+    statusCode: number,
+    code?: string
+  ) {
     super(message)
+
     this.statusCode = statusCode
+    this.code = code
 
     Error.captureStackTrace(this, this.constructor)
   }

@@ -14,7 +14,7 @@ export function useChatbot() {
   const [isLoadingConversation, setIsLoadingConversation] = useState(false)
   const [error] = useState<Error | null>(null)
   const [conversationHistory, setConversationHistory] = useState<
-    Array<{ role: 'user' | 'assistant'; content: string }>
+    Array<{ role: 'user' | 'assistant'; content: string; isVipRequired?: boolean }>
   >([])
 
   const sendMessage = async (message: string) => {
@@ -23,7 +23,7 @@ export function useChatbot() {
     setIsLoadingConversation(true)
     await sendChatbotMessage(
       message,
-      conversationHistory,
+      conversationHistory.map(({ role, content }) => ({ role, content })),
       finalLessonId,
       finalLessonType as 'grammar' | 'vocabulary' | 'reading' | 'writing' | 'speaking' | 'listening' | 'ipa' | undefined
     )
@@ -33,9 +33,16 @@ export function useChatbot() {
         setIsLoadingConversation(false)
       })
       .catch(err => {
+        const errorMsg = err.response?.data?.message || ''
+        const isVip = errorMsg.includes('nâng cấp tài khoản') || err.response?.data?.code === 'VIP_REQUIRED'
+        
         setConversationHistory(prev => [
           ...prev,
-          { role: 'assistant' as const, content: err.response?.data?.message || 'Lỗi khi gửi message' }
+          { 
+            role: 'assistant' as const, 
+            content: errorMsg || 'Lỗi khi gửi message',
+            isVipRequired: isVip
+          }
         ])
       })
       .then(() => {

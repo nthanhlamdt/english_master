@@ -36,13 +36,13 @@ export default function QuizzCard({ questionNumber, quizz, quizzResult, handleNe
   }, [handleNext])
 
   return (
-    <Card className="bg-gradient-to-br from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 border-0 shadow-xl mt-10 mx-5 overflow-hidden relative group">
+    <Card className="bg-gradient-to-br sm:p-6 from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 border-0 shadow-xl mt-5 sm:mt-10 mx-5 overflow-hidden relative group">
       {/* Top accent line */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500" />
 
-      <CardHeader className="flex items-center justify-between pb-4">
+      <CardHeader className="flex items-center justify-between sm:pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg">
+          <div className="w-8 sm:w-10 h-8 sm:h-10 text-sm sm:text-lg rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg">
             {questionNumber}
           </div>
           <span className="text-lg font-semibold text-gray-700 dark:text-gray-300">Câu hỏi {questionNumber}</span>
@@ -65,7 +65,7 @@ export default function QuizzCard({ questionNumber, quizz, quizzResult, handleNe
         </Badge>
       </CardHeader>
 
-      <CardContent className="pb-6">
+      <CardContent className="pb-3 sm:pb-6">
         {
           quizz.type === "Fill in the blank" ?
             (<FillInTheBlanks

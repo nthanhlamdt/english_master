@@ -36,18 +36,18 @@ export default function CardDetailResultQuizz({
   };
 
   return (
-    <Card className={`border-l-8 ${getBorderColor()} shadow-lg hover:shadow-xl transition-shadow duration-200 bg-white`}>
-      <CardContent className="space-y-5">
+    <Card className={`border-l-4 p-3 md:p-6 ${getBorderColor()} shadow-lg hover:shadow-xl transition-shadow duration-200 bg-white`}>
+      <CardContent className="space-y-3 sm:space-y-5 p-0 md:p-6">
         <div className="flex items-center gap-2">
-          <p className="font-semibold text-gray-800 text-lg leading-relaxed">
+          <p className="font-semibold text-gray-800 text-sm md:text-lg leading-relaxed">
             Câu hỏi {questionNumber}
           </p>
-          <div className="font-semibold text-lg">
+          <div className="font-semibold text-sm md:text-lg">
             <span className={`${getStatusColor()} rounded-full flex items-center justify-center w-6 h-6 shadow-md`}> {getIcon()}</span>
           </div>
         </div>
 
-        <p className="text-gray-600 text-lg font-bold">Complete: {question}.</p>
+        <p className="text-gray-600 text-sm md:text-lg font-bold">Complete: {question}.</p>
         <div className="space-y-3">
           <div className="flex items-center gap-3 text-gray-600">
             <span className="font-semibold text-sm">Đáp án của bạn:</span>
@@ -64,12 +64,12 @@ export default function CardDetailResultQuizz({
           </div>
         </div>
 
-        <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100 space-y-3">
-          <span className="flex items-center gap-2 font-semibold text-blue-800">
-            <Lightbulb className="w-5 h-5 text-yellow-500" />
+        <div className="p-2 md:p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100 space-y-3">
+          <span className="flex items-center text-sm md:text-md gap-2 font-semibold text-blue-800">
+            <Lightbulb className="w-4 md:w-5 h-4 md:h-5 text-yellow-500" />
             Giải thích:
           </span>
-          <span className="text-sm text-blue-700 leading-relaxed">{explanation}</span>
+          <span className="text-[12px] sm:text-sm text-blue-700 leading-relaxed">{explanation}</span>
         </div>
       </CardContent>
     </Card>

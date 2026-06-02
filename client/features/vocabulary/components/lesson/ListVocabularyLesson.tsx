@@ -6,7 +6,6 @@ import { ArrowLeft, ArrowRight, Layers, X } from "lucide-react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { ContentStateDisplay } from "@/components/common/ContentStateDisplay"
 import { VocabularyTopics } from "@/features/vocabulary/types"
 
 interface ListVocabularyLessonProps {
@@ -38,18 +37,6 @@ export function ListVocabularyLesson({ topic }: ListVocabularyLessonProps) {
     router.push(`/study/vocabulary/learn/${topic._id}?words=${wordIds}`)
   }
 
-  if (!topic || !topic.vocabularies || topic.vocabularies.length === 0) {
-    return (
-      <ContentStateDisplay
-        type="empty"
-        message="Không có từ vựng nào trong bài học này"
-        backUrl="/study/vocabulary"
-        showBackButton={true}
-        variant="fullscreen"
-      />
-    )
-  }
-
   return (
     <Card className="pt-0 overflow-hidden">
       <CardHeader className="relative h-52 md:h-64 overflow-hidden">
@@ -76,20 +63,36 @@ export function ListVocabularyLesson({ topic }: ListVocabularyLessonProps) {
       <CardContent>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 mb-4">
           <p className="text-sm text-gray-500">{topic.vocabularies.length} từ vựng • {selectedWords.length} đã chọn</p>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={handleUnselectAll}><X /> Bỏ chọn tất cả</Button>
-            <Button variant="outline" onClick={handleSelectAll}><Layers /> Chọn tất cả</Button>
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={handleUnselectAll}
+              className="w-full sm:w-auto"
+            >
+              <X className="size-4" />
+              <span className="truncate">Bỏ chọn tất cả</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              onClick={handleSelectAll}
+              className="w-full sm:w-auto"
+            >
+              <Layers className="size-4" />
+              <span className="truncate">Chọn tất cả</span>
+            </Button>
+
             <Button
               disabled={selectedWords.length === 0}
-              className="text-white"
+              className="col-span-2 w-full text-white sm:col-span-1 sm:w-auto"
               onClick={handleStart}
             >
-              Bắt đầu <ArrowRight />
+              Bắt đầu <ArrowRight className="size-4" />
             </Button>
           </div>
         </div>
 
-        <div className='grid grid-cols-[repeat(auto-fill,minmax(400px,1fr))] gap-4 mt-4'>
+        <div className='grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(400px,1fr))] gap-4 mt-4'>
           {
             topic.vocabularies.map((word) => (
               <CheckboxVocabulary

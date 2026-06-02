@@ -88,14 +88,14 @@ export default function SummaryResults({
   };
 
   return (
-    <Card className="bg-gradient-to-br from-white to-gray-50 overflow-y-auto mt-5 mx-5 border-2 border-gray-200">
+    <Card className="bg-gradient-to-br p-2 md:p-6 from-white to-gray-50 overflow-y-auto md:mt-5 md:mx-5 border-2 border-gray-200">
       <CardHeader className="text-center space-y-2">
         {/* Score Display */}
         <div className="relative">
-          <div className={`text-8xl font-bold bg-gradient-to-r ${getScoreGradient()} bg-clip-text text-transparent`}>
+          <div className={`text-6xl md:text-8xl font-bold bg-gradient-to-r ${getScoreGradient()} bg-clip-text text-transparent`}>
             {percentage}%
           </div>
-          <div className="absolute -top-2 -right-2 text-4xl animate-bounce">
+          <div className="absolute top-0 md:-top-2 -right-2 text-4xl animate-bounce">
             {getScoreIcon()}
           </div>
         </div>
@@ -106,70 +106,76 @@ export default function SummaryResults({
         </div>
 
         <div className="space-y-2">
-          <CardTitle className="text-3xl font-bold text-gray-800">
+          <CardTitle className="text-lg md:text-3xl font-bold text-gray-800">
             {correctAnswers}/{totalQuestions} câu đúng
           </CardTitle>
-          <CardDescription className="text-xl text-gray-600 max-w-md mx-auto leading-relaxed">
+          <CardDescription className="text-md md:text-xl text-gray-600 max-w-md mx-auto leading-relaxed">
             {getScoreMessage()}
           </CardDescription>
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-1">
+      <CardContent className="space-y-2 px-3 md:pb-3 sm:px-0">
         <div className="flex items-center justify-center gap-2">
-          <Trophy className="w-6 h-6 text-yellow-500" />
-          <CardTitle className="text-xl text-gray-800">Chi tiết từng câu hỏi:</CardTitle>
+          <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500" />
+          <CardTitle className="text-sm sm:text-xl text-gray-800">
+            Chi tiết từng câu hỏi:
+          </CardTitle>
         </div>
 
-        <Carousel className="w-[80%] mx-auto">
+        <Carousel className="w-full sm:w-[80%] mx-auto">
           <CarouselContent className="w-full">
-            {(results && results.length > 0 && results.map((result) => (
-              <CarouselItem className="w-full" key={result.questionNumber}>
-                <div className="p-2">
-                  <CardDetailResultQuizz
-                    question={result.question}
-                    questionNumber={result.questionNumber}
-                    userAnswer={result.userAnswer}
-                    correctAnswer={result.correctAnswer}
-                    isCorrect={normalizeAnswer(result.correctAnswer || "") === normalizeAnswer(result.userAnswer || "")}
-                    explanation={result.explanation}
-                  />
-                </div>
-              </CarouselItem>
-            )))}
+            {results?.length > 0 &&
+              results.map((result) => (
+                <CarouselItem className="w-full" key={result.questionNumber}>
+                  <div className="sm:p-3 md:p-2">
+                    <CardDetailResultQuizz
+                      question={result.question}
+                      questionNumber={result.questionNumber}
+                      userAnswer={result.userAnswer}
+                      correctAnswer={result.correctAnswer}
+                      isCorrect={normalizeAnswer(result.correctAnswer || "") === normalizeAnswer(result.userAnswer || "")}
+                      explanation={result.explanation}
+                    />
+                  </div>
+                </CarouselItem>
+              ))}
           </CarouselContent>
-          <CarouselPrevious className="hover:bg-primary/10 cursor-pointer border-2 hover:border-primary transition-colors" />
-          <CarouselNext className="hover:bg-primary/10 cursor-pointer border-2 hover:border-primary transition-colors" />
+
+          <CarouselPrevious className="hidden sm:flex hover:bg-primary/10 cursor-pointer border-2 hover:border-primary transition-colors" />
+          <CarouselNext className="hidden sm:flex hover:bg-primary/10 cursor-pointer border-2 hover:border-primary transition-colors" />
         </Carousel>
       </CardContent>
 
-      <CardFooter className="flex items-center justify-between pt-2 border-t border-gray-100">
-        <Button
-          variant="outline"
-          onClick={onBack}
-          className="flex items-center gap-2 hover:bg-gray-50 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Quay lại
-        </Button>
-
-        <div className="flex gap-3">
+      <CardFooter className="pt-2 border-t border-gray-100">
+        <div className="grid grid-cols-2 md:flex md:justify-between gap-2 w-full">
           <Button
             variant="outline"
-            onClick={onHome}
-            className="flex items-center gap-2 hover:bg-blue-50 hover:text-blue-600 transition-colors cursor-pointer"
+            onClick={onBack}
+            className="col-span-2 flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors cursor-pointer"
           >
-            <Home className="w-4 h-4" />
-            Trang chủ
+            <ArrowLeft className="w-4 h-4" />
+            Quay lại
           </Button>
 
-          <Button
-            onClick={onRetry}
-            className="flex items-center gap-2 cursor-pointer bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
-          >
-            <RotateCcw className="w-4 h-4" />
-            Làm lại
-          </Button>
+          <div className="col-span-2 flex gap-2 w-full">
+            <Button
+              variant="outline"
+              onClick={onHome}
+              className="flex items-center justify-center w-full gap-2 hover:bg-blue-50 hover:text-blue-600 transition-colors cursor-pointer"
+            >
+              <Home className="w-4 h-4" />
+              Trang chủ
+            </Button>
+
+            <Button
+              onClick={onRetry}
+              className="flex items-center justify-center w-full gap-2 cursor-pointer bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Làm lại
+            </Button>
+          </div>
         </div>
       </CardFooter>
     </Card>

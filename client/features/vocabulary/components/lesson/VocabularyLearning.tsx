@@ -49,64 +49,81 @@ export function VocabularyLearning({ topic }: VocabularyLearningProps) {
   }
 
   return (
-    <>
-      <header
-        className="flex items-center gap-2 text-primary cursor-pointer"
-        onClick={() => router.back()}
-      >
-        <ArrowLeft /> Quay lại danh sách từ
-      </header>
-
-      <div className="max-w-5xl m-auto">
-        <Card className="my-5">
-          <CardHeader>
-            <CardTitle className="text-3xl font-bold">Từ vựng</CardTitle>
-            <CardDescription className="text-gray-500">Học {wordIds.length} từ đã chọn</CardDescription>
-          </CardHeader>
-
-          <CardContent>
-            <Progress value={progress} className="bg-gray-200" />
-            <div className="flex justify-between items-center text-gray-600">
-              <span>Tiến độ: {progress.toFixed(0)}%</span>
-              <span>Từ đã học: {currentWordIndex + 1}/{wordIds.length}</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        {wordCurrent && <Flashcard
-          key={wordCurrent._id}
-          word={wordCurrent.word}
-          url={wordCurrent.image.url}
-          phonetic={wordCurrent.transcription}
-          partOfSpeech={wordCurrent.partOfSpeech}
-          vietnamese={wordCurrent.vietnameseMeaning}
-          definition={wordCurrent.definition}
-          example={wordCurrent.example}
-          isFlipped={isFlipped}
-          handleFlip={handleFlip}
-        />}
-
-        <div className="flex justify-between items-center gap-4 mt-4">
+    <div className="max-w-5xl m-auto">
+      <Card className="my-5">
+        <CardHeader className="space-y-3">
           <Button
-            variant="outline"
-            onClick={handlePrevious}
-            disabled={currentWordIndex === 0}
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => router.back()}
+            className="w-fit px-2 text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft />Trước
+            <ArrowLeft className="size-4" />
+            <span>Quay lại</span>
           </Button>
 
-          <div className="flex items-center gap-2">
-            <Button onClick={(e) => handleFlip(e, wordCurrent?.word || '')} className="bg-secondary"><RotateCcw /> Lật thẻ</Button>
-            <Button onClick={() => playAudio(wordCurrent?.word || '')} className="bg-secondary"><Volume2 /> Phát âm</Button>
+          <div>
+            <CardTitle className="text-2xl sm:text-3xl font-bold">Từ vựng</CardTitle>
+            <CardDescription className="text-gray-500">
+              Học {wordIds.length} từ đã chọn
+            </CardDescription>
           </div>
+        </CardHeader>
 
-          <Button onClick={handleNext}>
+        <CardContent>
+          <Progress value={progress} className="bg-gray-200" />
+          <div className="flex justify-between items-center text-gray-600">
+            <span>Tiến độ: {progress.toFixed(0)}%</span>
+            <span>Từ đã học: {currentWordIndex + 1}/{wordIds.length}</span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {wordCurrent && <Flashcard
+        key={wordCurrent._id}
+        word={wordCurrent.word}
+        url={wordCurrent.image.url}
+        phonetic={wordCurrent.transcription}
+        partOfSpeech={wordCurrent.partOfSpeech}
+        vietnamese={wordCurrent.vietnameseMeaning}
+        definition={wordCurrent.definition}
+        example={wordCurrent.example}
+        isFlipped={isFlipped}
+        handleFlip={handleFlip}
+      />}
+
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 sm:pb-0">
+        <Button
+          variant="outline"
+          onClick={handlePrevious}
+          disabled={currentWordIndex === 0}
+          className="w-full"
+        >
+          <ArrowLeft className="size-4" />
+          Trước
+        </Button>
+
+        <Button onClick={handleNext} className="w-full">
+          <span className="truncate">
             {currentWordIndex === wordIds.length - 1 ? 'Làm bài kiểm tra' : 'Tiếp'}
-            <ArrowRight />
+          </span>
+          <ArrowRight className="size-4" />
+        </Button>
+
+        <div className="col-span-2 flex items-center justify-center gap-2">
+          <Button onClick={(e) => handleFlip(e, wordCurrent?.word || '')} className="bg-secondary">
+            <RotateCcw className="size-4" />
+            <span className="hidden sm:inline">Lật thẻ</span>
+          </Button>
+
+          <Button onClick={() => playAudio(wordCurrent?.word || '')} className="bg-secondary">
+            <Volume2 className="size-4" />
+            <span className="hidden sm:inline">Phát âm</span>
           </Button>
         </div>
       </div>
-    </>
+    </div>
   )
 }
 

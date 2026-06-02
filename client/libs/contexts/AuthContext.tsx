@@ -49,12 +49,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(isCurrentPathAuth ? false : true)
   const router = useRouter();
-  
+
   useEffect(() => {
     const fetchProfile = async () => {
       if (!user) {
         const raw = localStorage.getItem('user')
-        if (raw) {
+        if (raw && raw != 'undefined') {
           setUser(JSON.parse(raw))
           setIsLoading(false)
           return

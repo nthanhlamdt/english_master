@@ -2,11 +2,9 @@
 import { useState, useEffect } from "react"
 import SummaryResults from "./SummaryResults"
 import QuizzCard from "./QuizzCard"
-import { ProgessBar } from "./ProgessBar"
 import { IQuizResultData, IQuizResult, IQuiz } from "@/features/quizz/types"
 import { doGrammarQuiz, doReadingQuiz, doVocabularyQuiz } from '@/features/quizz/services/quizzApi'
 import { HeaderQuizzLayout } from "@/components/common/layout"
-import { ContentStateDisplay } from "@/components/common/ContentStateDisplay"
 import { useStudySession } from "@/libs/hooks/useStudySession"
 import AlertDialogSubmit from "./AlertDialogSubmit"
 
@@ -141,29 +139,16 @@ export function Quizz({ _id, type, quizzes }: IQuizzCardProps) {
     )
   }
 
-  if (quizzes.length === 0) {
-    const backUrl = type === 'vocabulary' ? '/study/vocabulary' : type === 'grammar' ? '/study/grammar' : '/skills/reading'
-    return (
-      <ContentStateDisplay
-        type="empty"
-        message="Không có dữ liệu quiz"
-        backUrl={backUrl}
-        showBackButton={true}
-        variant="fullscreen"
-      />
-    )
-  }
-
   return (
     <>
       <HeaderQuizzLayout
         question={quizzes.length}
         finished={() => setIsFinished(true)}
         questionNumber={questionNumber}
+        quizzLength={quizzes.length}
       />
-      <div className="h-[calc(100vh-6rem)]">
-        <ProgessBar progress={questionNumber / quizzes.length * 100} />
-        <div className="mx-auto p-5 max-w-4xl overflow-auto">
+      <div className="h-[calc(100vh-5rem)]">
+        <div className="mx-auto max-w-4xl overflow-auto">
           {
             questionNumber < quizzes.length + 1 &&
             <QuizzCard

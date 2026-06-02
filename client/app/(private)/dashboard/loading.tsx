@@ -8,10 +8,10 @@ export default function loading() {
           <div className="flex-1 space-y-3">
             <Skeleton className="h-6 w-28 bg-white/30 rounded" />
             <Skeleton className="h-12 w-80 bg-white/50 rounded" />
-            <Skeleton className="h-4 w-[520px] bg-white/30 rounded" />
-            <Skeleton className="h-4 w-[420px] bg-white/20 rounded" />
+            <Skeleton className="h-4 w-full bg-white/30 rounded" />
+            <Skeleton className="h-4 w-full bg-white/20 rounded" />
             <div className="flex gap-3 mt-3">
-              <Skeleton className="h-9 w-36 bg-white/60 rounded" />
+              <Skeleton className="h-9 w-36  bg-white/60 rounded" />
               <Skeleton className="h-9 w-36 bg-white/30 rounded" />
             </div>
           </div>

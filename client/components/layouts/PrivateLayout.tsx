@@ -28,9 +28,9 @@ export function PrivateLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <ChatProvider>
-        <div className="flex h-screen w-full" suppressHydrationWarning>
+        <div className="flex h-screen w-screen" suppressHydrationWarning>
           <AppSidebar />
-          <div className="flex-1 flex flex-col" suppressHydrationWarning>
+          <div className="flex-1 flex flex-col w-screen" suppressHydrationWarning>
             <PrivateHeader />
             <main className="flex-1 overflow-auto bg-white">
               <div className="p-4" suppressHydrationWarning>
