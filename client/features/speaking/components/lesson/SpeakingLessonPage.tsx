@@ -98,7 +98,7 @@ export function SpeakingLessonPage({ speaking }: SpeakingLessonPageInternalProps
       />
 
       <SpeakingRecordingPanel
-        maxDuration={parseSrtTimestamp(currentSubtitle.end) - parseSrtTimestamp(currentSubtitle.start)}
+        maxDuration={parseSrtTimestamp(currentSubtitle.end) - parseSrtTimestamp(currentSubtitle.start) + 0.5}
         currentSubtitle={currentSubtitle}
         currentSubtitleIndex={currentSubtitleIndex}
         lessonSubtitlesLength={speaking.subtitleIds.length}
@@ -109,16 +109,6 @@ export function SpeakingLessonPage({ speaking }: SpeakingLessonPageInternalProps
         handleReplay={handleReplay}
         isSubmittingAll={isSubmittingAll}
       />
-
-      {/* {!assessmentResult && (
-        <LessonNavigation
-          currentSubtitleIndex={currentSubtitleIndex}
-          total={speaking.subtitleIds.length}
-          setCurrentSubtitleIndex={setCurrentSubtitleIndex}
-          setAssessmentResult={setAssessmentResult}
-          setReplayTrigger={setReplayTrigger}
-        />
-      )} */}
     </div>
   )
 }
