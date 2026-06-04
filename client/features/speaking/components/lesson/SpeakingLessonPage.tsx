@@ -112,5 +112,3 @@ export function SpeakingLessonPage({ speaking }: SpeakingLessonPageInternalProps
     </div>
   )
 }
-
-

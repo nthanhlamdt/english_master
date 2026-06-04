@@ -38,6 +38,7 @@ router.get(
   requireRole(['user']),
   CenterClassController.getUserClasses,
 )
+
 router.get(
   '/user/:id',
   authenticateTokenUser,

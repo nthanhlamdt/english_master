@@ -1,16 +1,16 @@
-import mongoose from "mongoose"
+import mongoose from 'mongoose'
 import XLSX from 'xlsx'
-import { IListening, Listening, IListeningPaginateResult } from "../models/listening.model"
-import ErrorHandler from "../utils/ErrorHandler"
+import { IListening, Listening, IListeningPaginateResult } from '../models/listening.model'
+import ErrorHandler from '../utils/ErrorHandler'
 import { StudyHistory } from '../models/studyHistory.model'
 import { StudyService } from './study.service'
-import { StreakService } from "./streak.service"
-import { User } from "../models/user.model"
-import { MediaService } from "./media.service"
-import { IQuiz, Quiz } from "../models/quiz.model"
-import { IQuizResult, QuizResult } from "../models/quizzResult.model"
-import { ListeningProgress } from "../models/listeningProgress.model"
-import { Media } from "../models/media.model"
+import { StreakService } from './streak.service'
+import { User } from '../models/user.model'
+import { MediaService } from './media.service'
+import { IQuiz, Quiz } from '../models/quiz.model'
+import { IQuizResult, QuizResult } from '../models/quizzResult.model'
+import { ListeningProgress } from '../models/listeningProgress.model'
+import { Media } from '../models/media.model'
 
 interface IListeningResult {
   progress: number
@@ -57,7 +57,8 @@ export class ListeningService {
       if (!question) throw new ErrorHandler(`quiz[${idx}].question không được để trống`, 400)
       if (options.length < 2) throw new ErrorHandler(`quiz[${idx}] phải có ít nhất 2 options`, 400)
       if (!answer) throw new ErrorHandler(`quiz[${idx}].answer không được để trống`, 400)
-      if (!options.includes(answer)) throw new ErrorHandler(`quiz[${idx}].answer phải nằm trong options`, 400)
+      if (!options.includes(answer))
+        throw new ErrorHandler(`quiz[${idx}].answer phải nằm trong options`, 400)
 
       return { question, options, answer, type: 'Multiple Choice', explanation: '' }
     }) as IQuiz[]
@@ -73,7 +74,9 @@ export class ListeningService {
 
   // (Hỗ trợ Import) Lấy prefix speaker từ dòng subtitle
   private static getSpeakerPrefix(line: string): string | null {
-    const match = String(line || '').trim().match(/^([A-Za-z][A-Za-z0-9_-]{0,20})\s*:/)
+    const match = String(line || '')
+      .trim()
+      .match(/^([A-Za-z][A-Za-z0-9_-]{0,20})\s*:/)
     if (!match) return null
     return match[1].toUpperCase()
   }
@@ -82,13 +85,15 @@ export class ListeningService {
   private static formatListeningResponse(listening: any, audioUrl: string | null) {
     const quizzesPopulated = listening.quizzes as any[] | undefined
     const quizzes =
-      Array.isArray(quizzesPopulated) && quizzesPopulated.length > 0 && typeof (quizzesPopulated[0] as any)?.question === 'string'
+      Array.isArray(quizzesPopulated) &&
+      quizzesPopulated.length > 0 &&
+      typeof (quizzesPopulated[0] as any)?.question === 'string'
         ? quizzesPopulated.map((q: any) => ({
-          _id: q._id,
-          question: q.question,
-          options: Array.isArray(q.options) ? q.options : [],
-          answer: q.answer,
-        }))
+            _id: q._id,
+            question: q.question,
+            options: Array.isArray(q.options) ? q.options : [],
+            answer: q.answer,
+          }))
         : []
     const { quizzes: _q, quiz: _legacy, ...rest } = listening
     return {
@@ -116,7 +121,7 @@ export class ListeningService {
   // (Hỗ trợ Import) Xóa tất cả quiz cũ trong listening và thêm Quiz mới
   static async replaceListeningQuizzesFromItems(
     listeningId: string,
-    items: IQuiz[]
+    items: IQuiz[],
   ): Promise<void> {
     const lid = new mongoose.Types.ObjectId(listeningId)
     await Quiz.deleteMany({ listeningId: lid })
@@ -134,7 +139,7 @@ export class ListeningService {
         type: q.type,
         explanation: q.explanation,
         orderIndex: i,
-      }))
+      })),
     )
     await Listening.findByIdAndUpdate(listeningId, {
       quizzes: docs.map((d) => d._id),
@@ -149,7 +154,7 @@ export class ListeningService {
     if (enLines.length !== viLines.length) {
       throw new ErrorHandler(
         `Số lượng dòng subtitle tiếng Anh (${enLines.length}) phải bằng subtitle tiếng Việt (${viLines.length})`,
-        400
+        400,
       )
     }
 
@@ -157,16 +162,13 @@ export class ListeningService {
       const enSpeaker = this.getSpeakerPrefix(enLines[i])
       const viSpeaker = this.getSpeakerPrefix(viLines[i])
       if (!!enSpeaker !== !!viSpeaker) {
-        throw new ErrorHandler(
-          `Dòng ${i + 1} không đồng nhất speaker prefix giữa EN và VI`,
-          400
-        )
+        throw new ErrorHandler(`Dòng ${i + 1} không đồng nhất speaker prefix giữa EN và VI`, 400)
       }
 
       if (enSpeaker && viSpeaker && enSpeaker !== viSpeaker) {
         throw new ErrorHandler(
           `Speaker không khớp ở dòng ${i + 1}: EN là "${enSpeaker}:" nhưng VI là "${viSpeaker}:"`,
-          400
+          400,
         )
       }
     }
@@ -176,16 +178,20 @@ export class ListeningService {
 
   // (ADMIN) Lấy thống kê tổng quan về bài nghe
   static async getOverviewStats(): Promise<any> {
-    const totalLessons = await Listening.countDocuments();
-    const activeLessons = await Listening.countDocuments({ isActive: true });
-    const totalUsers = await User.countDocuments({ role: 'user' });
-    const totalProgressRecords = await StudyHistory.countDocuments({ category: 'listening' });
-    const completedProgressRecords = await StudyHistory.countDocuments({ category: 'listening', status: 'passed' });
+    const totalLessons = await Listening.countDocuments()
+    const activeLessons = await Listening.countDocuments({ isActive: true })
+    const totalUsers = await User.countDocuments({ role: 'user' })
+    const totalProgressRecords = await StudyHistory.countDocuments({ category: 'listening' })
+    const completedProgressRecords = await StudyHistory.countDocuments({
+      category: 'listening',
+      status: 'passed',
+    })
 
     // Tính tỷ lệ hoàn thành
-    const completionRate = totalProgressRecords > 0
-      ? Math.round((completedProgressRecords / totalProgressRecords) * 100)
-      : 0
+    const completionRate =
+      totalProgressRecords > 0
+        ? Math.round((completedProgressRecords / totalProgressRecords) * 100)
+        : 0
 
     // Tính lượt học tháng này
     const currentMonth = new Date()
@@ -194,7 +200,7 @@ export class ListeningService {
 
     const monthlyLearns = await StudyHistory.countDocuments({
       category: 'listening',
-      createdAt: { $gte: currentMonth }
+      createdAt: { $gte: currentMonth },
     })
 
     // Tính lượt học tháng trước để so sánh
@@ -205,14 +211,17 @@ export class ListeningService {
       category: 'listening',
       createdAt: {
         $gte: lastMonth,
-        $lt: currentMonth
-      }
+        $lt: currentMonth,
+      },
     })
 
     // Tính phần trăm thay đổi
-    const monthlyChange = lastMonthLearns > 0
-      ? Math.round(((monthlyLearns - lastMonthLearns) / lastMonthLearns) * 100)
-      : monthlyLearns > 0 ? 100 : 0
+    const monthlyChange =
+      lastMonthLearns > 0
+        ? Math.round(((monthlyLearns - lastMonthLearns) / lastMonthLearns) * 100)
+        : monthlyLearns > 0
+          ? 100
+          : 0
 
     return {
       totalLessons,
@@ -222,14 +231,27 @@ export class ListeningService {
       monthlyLearns,
       monthlyChange,
       completedProgressRecords,
-      totalProgressRecords
-    };
+      totalProgressRecords,
+    }
   }
 
   // (ADMIN) Xuất dữ liệu Listening ra file Excel
   static async exportListeningData(): Promise<Buffer> {
     const listenings = await Listening.find().sort({ orderIndex: 1 }).lean()
-    const rows: any[][] = [['ID', 'title', 'description', 'level', 'audioID', 'subtitle', 'subtitleVi', 'quizJson', 'isActive', 'orderIndex']]
+    const rows: any[][] = [
+      [
+        'ID',
+        'title',
+        'description',
+        'level',
+        'audioID',
+        'subtitle',
+        'subtitleVi',
+        'quizJson',
+        'isActive',
+        'orderIndex',
+      ],
+    ]
     for (const l of listenings as any[]) {
       const quizDocs = await Quiz.find({ listeningId: l._id }).sort({ orderIndex: 1 }).lean()
       const quizPayload = quizDocs.map((q) => ({
@@ -310,7 +332,9 @@ export class ListeningService {
         const levelRaw = data.level
         const level = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(levelRaw) ? levelRaw : 'A1'
 
-        let existing = await Listening.findOne({ title: { $regex: `^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' } })
+        let existing = await Listening.findOne({
+          title: { $regex: `^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
+        })
 
         if (existing) {
           existing.description = description
@@ -351,27 +375,30 @@ export class ListeningService {
   }
 
   // Helper xử lý Media ID hoặc URL (Chỉ chấp nhận Audio)
-  private static async resolveMediaId(audioInput: string, userId: string): Promise<mongoose.Types.ObjectId> {
-    const input = String(audioInput || '').trim();
-    if (!input) throw new ErrorHandler('Thiếu thông tin media', 400);
+  private static async resolveMediaId(
+    audioInput: string,
+    userId: string,
+  ): Promise<mongoose.Types.ObjectId> {
+    const input = String(audioInput || '').trim()
+    if (!input) throw new ErrorHandler('Thiếu thông tin media', 400)
 
     if (mongoose.Types.ObjectId.isValid(input)) {
-      const media = await MediaService.getMediaById(input);
-      if (media) return new mongoose.Types.ObjectId(input);
+      const media = await MediaService.getMediaById(input)
+      if (media) return new mongoose.Types.ObjectId(input)
     }
 
-    const urlPattern = /^(https?:\/\/)/i;
+    const urlPattern = /^(https?:\/\/)/i
     if (urlPattern.test(input)) {
       try {
         // Fix: Use createAudioFromUrl instead of createVideoFromUrl
-        const media = await MediaService.createVideoFromUrl(input, userId);
-        return media._id as mongoose.Types.ObjectId;
+        const media = await MediaService.createVideoFromUrl(input, userId)
+        return media._id as mongoose.Types.ObjectId
       } catch (error: any) {
-        throw new ErrorHandler(`Không thể xử lý URL audio: ${error.message}`, 400);
+        throw new ErrorHandler(`Không thể xử lý URL audio: ${error.message}`, 400)
       }
     }
 
-    throw new ErrorHandler(`Thông tin audio không hợp lệ: ${input}`, 400);
+    throw new ErrorHandler(`Thông tin audio không hợp lệ: ${input}`, 400)
   }
 
   /*============================ QUẢN TRỊ - THAO TÁC HÀNG LOẠT ============================*/
@@ -393,7 +420,7 @@ export class ListeningService {
       sortBy = 'orderIndex',
       sortOrder = 'asc',
       isActive,
-      createdBy
+      createdBy,
     } = options
 
     const query: any = {}
@@ -402,7 +429,7 @@ export class ListeningService {
         { title: { $regex: search, $options: 'i' } },
         { description: { $regex: search, $options: 'i' } },
         { subtitle: { $regex: search, $options: 'i' } },
-        { subtitleVi: { $regex: search, $options: 'i' } }
+        { subtitleVi: { $regex: search, $options: 'i' } },
       ]
     }
     if (isActive !== undefined) {
@@ -422,7 +449,7 @@ export class ListeningService {
       populate: [
         { path: 'audio', select: 'url' },
         { path: 'createdBy', select: 'fullName email' },
-        { path: 'updatedBy', select: 'fullName email' }
+        { path: 'updatedBy', select: 'fullName email' },
       ],
       lean: false,
       customLabels: {
@@ -434,22 +461,25 @@ export class ListeningService {
         hasNextPage: 'hasNext',
         hasPrevPage: 'hasPrev',
         nextPage: 'next',
-        prevPage: 'prev'
-      }
+        prevPage: 'prev',
+      },
     }
 
     return await Listening.paginate(query, paginateOptions)
   }
 
   // (ADMIN) Cập nhật trạng thái xuất bản cho nhiều bài nghe
-  static async updateMultipleListeningStatus(ids: string[], isActive: boolean): Promise<{ updatedCount: number; updatedListenings: IListening[] }> {
+  static async updateMultipleListeningStatus(
+    ids: string[],
+    isActive: boolean,
+  ): Promise<{ updatedCount: number; updatedListenings: IListening[] }> {
     if (!Array.isArray(ids) || ids.length === 0) {
       throw new ErrorHandler('Danh sách ID bài nghe trống', 400)
     }
 
     const validIds = ids
-      .map(id => String(id).trim())
-      .filter(id => id.length > 0 && mongoose.Types.ObjectId.isValid(id))
+      .map((id) => String(id).trim())
+      .filter((id) => id.length > 0 && mongoose.Types.ObjectId.isValid(id))
 
     if (validIds.length === 0) {
       throw new ErrorHandler('Không có ID hợp lệ', 400)
@@ -461,16 +491,13 @@ export class ListeningService {
       throw new ErrorHandler(`Không tìm thấy một số bài nghe`, 404)
     }
 
-    const result = await Listening.updateMany(
-      { _id: { $in: validIds } },
-      { $set: { isActive } }
-    )
+    const result = await Listening.updateMany({ _id: { $in: validIds } }, { $set: { isActive } })
 
     const updatedListenings = await Listening.find({ _id: { $in: validIds } })
 
     return {
       updatedCount: result.modifiedCount || 0,
-      updatedListenings
+      updatedListenings,
     }
   }
 
@@ -494,9 +521,9 @@ export class ListeningService {
     const progresses = await StudyHistory.aggregate([
       { $match: { userId: new mongoose.Types.ObjectId(userId), category: 'listening' } },
       { $sort: { progress: -1, createdAt: -1 } },
-      { $group: { _id: "$lessonId", best: { $first: "$$ROOT" } } }
+      { $group: { _id: '$lessonId', best: { $first: '$$ROOT' } } },
     ])
-    const progressMap = new Map(progresses.map(p => [String(p._id), p.best]))
+    const progressMap = new Map(progresses.map((p) => [String(p._id), p.best]))
 
     return getAllListening.map((listening) => {
       const p = progressMap.get(String(listening._id))
@@ -508,7 +535,7 @@ export class ListeningService {
         progress: p?.progress || 0,
         point: p?.progress || 0,
         isResult: !!(p && ((p.resultId && p.resultId.length > 0) || (p.progress || 0) > 0)),
-        isVipRequired: listeningObj.isVipRequired !== undefined ? listeningObj.isVipRequired : true
+        isVipRequired: listeningObj.isVipRequired !== undefined ? listeningObj.isVipRequired : true,
       } as unknown as IListening
     })
   }
@@ -527,14 +554,17 @@ export class ListeningService {
 
   // (ADMIN) Danh sách câu quiz của một bài nghe (document ListeningQuiz)
   static async getListeningQuizzes(listeningId: string) {
-    const listening = await Listening.findById(listeningId).populate({ path: 'quizzes', model: 'Quiz' })
+    const listening = await Listening.findById(listeningId).populate({
+      path: 'quizzes',
+      model: 'Quiz',
+    })
     if (!listening) throw new ErrorHandler('Bài nghe không tồn tại', 404)
     return listening.quizzes
   }
 
   static async addListeningQuiz(
     listeningId: string,
-    item: { question: string; options: string[]; answer: string }
+    item: { question: string; options: string[]; answer: string },
   ) {
     const listening = await Listening.findById(listeningId)
     if (!listening) throw new ErrorHandler('Bài nghe không tồn tại', 404)
@@ -556,7 +586,7 @@ export class ListeningService {
   static async updateListeningQuizItem(
     listeningId: string,
     quizId: string,
-    item: { question: string; options: string[]; answer: string }
+    item: { question: string; options: string[]; answer: string },
   ) {
     const [normalized] = this.normalizeQuizInput([item])
     const doc = await Quiz.findOneAndUpdate(
@@ -570,7 +600,7 @@ export class ListeningService {
           explanation: '',
         },
       },
-      { new: true }
+      { new: true },
     )
     if (!doc) throw new ErrorHandler('Không tìm thấy câu quiz', 404)
     return doc
@@ -582,14 +612,16 @@ export class ListeningService {
       listeningId: new mongoose.Types.ObjectId(listeningId),
     })
     if (!res) throw new ErrorHandler('Không tìm thấy câu quiz', 404)
-    await Listening.findByIdAndUpdate(listeningId, { $pull: { quizzes: new mongoose.Types.ObjectId(quizId) } })
+    await Listening.findByIdAndUpdate(listeningId, {
+      $pull: { quizzes: new mongoose.Types.ObjectId(quizId) },
+    })
   }
 
   // (USER) Nộp bài làm quiz bài nghe
   static async doListeningQuiz(
     userId: string,
     listeningId: string,
-    dictationResults: { value: string, added?: boolean, removed?: boolean }[],
+    dictationResults: { value: string; added?: boolean; removed?: boolean }[],
     quizResults: IQuizResult[],
     studyTimeSeconds: number = 0,
   ) {
@@ -608,21 +640,33 @@ export class ListeningService {
     })
 
     // Progress 30% Quiz và 70% Dictionary
-    const correctQuiz = quizResults.filter(r => r.isCorrect).length
+    const correctQuiz = quizResults.filter((r) => r.isCorrect).length
 
     const correctDictation = dictationResults.reduce((acc, part) => {
       if (!part?.added && !part?.removed) {
-        return acc + (part?.value || '').trim().split(/[ \t\n]+/).filter(Boolean).length;
+        return (
+          acc +
+          (part?.value || '')
+            .trim()
+            .split(/[ \t\n]+/)
+            .filter(Boolean).length
+        )
       }
-      return acc;
-    }, 0);
+      return acc
+    }, 0)
 
     const totalDictation = dictationResults.reduce((acc, part) => {
       if (!part?.added) {
-        return acc + (part?.value || '').trim().split(/[ \t\n]+/).filter(Boolean).length;
+        return (
+          acc +
+          (part?.value || '')
+            .trim()
+            .split(/[ \t\n]+/)
+            .filter(Boolean).length
+        )
       }
-      return acc;
-    }, 0);
+      return acc
+    }, 0)
 
     const quizPercent = quizResults.length ? correctQuiz / quizResults.length : 0
     const dictationPercent = totalDictation ? correctDictation / totalDictation : 0
@@ -652,7 +696,7 @@ export class ListeningService {
     const getListeningHistory = await StudyHistory.find({
       userId: new mongoose.Types.ObjectId(userId),
       lessonId: new mongoose.Types.ObjectId(listeningId),
-      category: 'listening'
+      category: 'listening',
     }).sort({ progress: -1, createdAt: -1 })
     const listening = await Listening.findById(listeningId)
     if (!listening) throw new ErrorHandler('Bài nghe không tồn tại', 404)
@@ -660,24 +704,40 @@ export class ListeningService {
     if (getListeningHistory.length === 0) throw new ErrorHandler('Bài nghe chưa được học', 404)
     const listengResultId = getListeningHistory[0]?.resultId
 
-    if (!listengResultId || listengResultId.length === 0) throw new ErrorHandler('Bài nghe chưa được học', 404)
+    if (!listengResultId || listengResultId.length === 0)
+      throw new ErrorHandler('Bài nghe chưa được học', 404)
 
-    const listeningResult = await ListeningProgress.findById(listengResultId).populate({ path: 'quizzesResults', model: 'QuizResult' })
+    const listeningResult = await ListeningProgress.findById(listengResultId).populate({
+      path: 'quizzesResults',
+      model: 'QuizResult',
+    })
     if (listeningResult === null) throw new ErrorHandler('Bài nghe chưa được học', 404)
 
     const correctDictation = listeningResult.directionResults.reduce((acc, part: any) => {
       if (!part?.added && !part?.removed) {
-        return acc + (part?.value || '').trim().split(/[ \t\n]+/).filter(Boolean).length;
+        return (
+          acc +
+          (part?.value || '')
+            .trim()
+            .split(/[ \t\n]+/)
+            .filter(Boolean).length
+        )
       }
-      return acc;
-    }, 0);
+      return acc
+    }, 0)
 
     const totalDictation = listeningResult.directionResults.reduce((acc, part: any) => {
       if (!part?.added) {
-        return acc + (part?.value || '').trim().split(/[ \t\n]+/).filter(Boolean).length;
+        return (
+          acc +
+          (part?.value || '')
+            .trim()
+            .split(/[ \t\n]+/)
+            .filter(Boolean).length
+        )
       }
-      return acc;
-    }, 0);
+      return acc
+    }, 0)
 
     return {
       progress: getListeningHistory[0].progress,
@@ -685,10 +745,13 @@ export class ListeningService {
       totalQuestions: totalDictation,
       quizPoint: listeningResult.quizzesResults.filter((r: any) => r.isCorrect).length,
       quizTotal: listeningResult.quizzesResults.length,
-      quizProgress: listeningResult.quizzesResults.filter((r: any) => r.isCorrect).length / listeningResult.quizzesResults.length * 100,
+      quizProgress:
+        (listeningResult.quizzesResults.filter((r: any) => r.isCorrect).length /
+          listeningResult.quizzesResults.length) *
+        100,
       time: getListeningHistory[0].duration,
       result: listeningResult.directionResults,
-      listeningId: listening.toObject()
+      listeningId: listening.toObject(),
     }
   }
 
@@ -697,8 +760,8 @@ export class ListeningService {
   // (ADMIN) Tạo bài nghe mới
   static async createListening(listening: IListening): Promise<IListening> {
     if (listening.title) {
-      const titleExist = await Listening.findOne({ title: listening.title.trim() });
-      if (titleExist) throw new ErrorHandler('Tiêu đề bài nghe đã tồn tại', 400);
+      const titleExist = await Listening.findOne({ title: listening.title.trim() })
+      if (titleExist) throw new ErrorHandler('Tiêu đề bài nghe đã tồn tại', 400)
     }
 
     this.validateSubtitlePair((listening as any).subtitle, (listening as any).subtitleVi)
@@ -745,7 +808,8 @@ export class ListeningService {
     const listeningUpdated = await Listening.findByIdAndUpdate(
       id,
       { ...listening, quizzes: existingListening.quizzes },
-      { new: true })
+      { new: true },
+    )
 
     return listeningUpdated as IListening
   }
@@ -759,35 +823,43 @@ export class ListeningService {
   }
 
   // (ADMIN) Thay đổi thứ tự bài nghe (Lên/Xuống)
-  static async swapOrderIndex(listeningId: string, direction: 'up' | 'down'): Promise<{ currentListening: IListening; swappedListening: IListening }> {
-    const currentListening = await Listening.findById(listeningId);
-    if (!currentListening) throw new ErrorHandler('Bài nghe không tồn tại', 404);
+  static async swapOrderIndex(
+    listeningId: string,
+    direction: 'up' | 'down',
+  ): Promise<{ currentListening: IListening; swappedListening: IListening }> {
+    const currentListening = await Listening.findById(listeningId)
+    if (!currentListening) throw new ErrorHandler('Bài nghe không tồn tại', 404)
 
-    let adjacentListening: IListening | null = null;
+    let adjacentListening: IListening | null = null
     if (direction === 'up') {
-      adjacentListening = await Listening.findOne({ orderIndex: { $lt: currentListening.orderIndex } })
-        .sort({ orderIndex: -1 });
+      adjacentListening = await Listening.findOne({
+        orderIndex: { $lt: currentListening.orderIndex },
+      }).sort({ orderIndex: -1 })
     } else {
-      adjacentListening = await Listening.findOne({ orderIndex: { $gt: currentListening.orderIndex } })
-        .sort({ orderIndex: 1 });
+      adjacentListening = await Listening.findOne({
+        orderIndex: { $gt: currentListening.orderIndex },
+      }).sort({ orderIndex: 1 })
     }
 
     if (!adjacentListening) {
-      throw new ErrorHandler(`Không thể di chuyển ${direction === 'up' ? 'lên' : 'xuống'}. Đã ở vị trí ${direction === 'up' ? 'đầu' : 'cuối'} danh sách.`, 400);
+      throw new ErrorHandler(
+        `Không thể di chuyển ${direction === 'up' ? 'lên' : 'xuống'}. Đã ở vị trí ${direction === 'up' ? 'đầu' : 'cuối'} danh sách.`,
+        400,
+      )
     }
 
-    const currentIndex = currentListening.orderIndex;
-    const adjacentIndex = adjacentListening.orderIndex;
+    const currentIndex = currentListening.orderIndex
+    const adjacentIndex = adjacentListening.orderIndex
 
-    const temp = Date.now();
-    await Listening.updateOne({ _id: currentListening._id }, { orderIndex: temp });
-    await Listening.updateOne({ _id: adjacentListening._id }, { orderIndex: currentIndex });
-    await Listening.updateOne({ _id: currentListening._id }, { orderIndex: adjacentIndex });
+    const temp = Date.now()
+    await Listening.updateOne({ _id: currentListening._id }, { orderIndex: temp })
+    await Listening.updateOne({ _id: adjacentListening._id }, { orderIndex: currentIndex })
+    await Listening.updateOne({ _id: currentListening._id }, { orderIndex: adjacentIndex })
 
     return {
       currentListening,
-      swappedListening: adjacentListening
-    };
+      swappedListening: adjacentListening,
+    }
   }
 
   // (ADMIN) Bật/tắt trạng thái xuất bản bài nghe

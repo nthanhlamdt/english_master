@@ -19,6 +19,7 @@ export async function getListeningListServer(params?: ListeningQueryParams): Pro
   const url = `/listening?${queryParams.toString()}`
   const response = await fetchServer<Listening[]>(url)
 
+  console.log(response)
   return response as ApiResponse<Listening[]>
 }
 
