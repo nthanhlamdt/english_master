@@ -20,6 +20,7 @@ import {
   Crown,
   Tag,
   Map,
+  GraduationCap,
 } from "lucide-react";
 
 export interface ISidebarRoute {
@@ -373,27 +374,27 @@ const SIDEBAR_ROUTES: ISidebarRouteGroup[] = [
     ],
   },
   // Center Management
-  // {
-  //   title: 'Trung tâm Đào tạo',
-  //   icon: GraduationCap,
-  //   subItems: [
-  //     {
-  //       title: "Quản lý Lớp học",
-  //       href: ROUTES_PATH.CLASSES,
-  //       icon: Users,
-  //     },
-  //     {
-  //       title: "Kho Tài liệu",
-  //       href: ROUTES_PATH.DOCUMENTS,
-  //       icon: BookOpen,
-  //     },
-  //     {
-  //       title: "Hỗ trợ học viên",
-  //       href: ROUTES_PATH.SUPPORT,
-  //       icon: Headphones,
-  //     },
-  //   ],
-  // },
+  {
+    title: 'Trung tâm Đào tạo',
+    icon: GraduationCap,
+    subItems: [
+      {
+        title: "Quản lý Lớp học",
+        href: ROUTES_PATH.CLASSES,
+        icon: Users,
+      },
+      {
+        title: "Kho Tài liệu",
+        href: ROUTES_PATH.DOCUMENTS,
+        icon: BookOpen,
+      },
+      {
+        title: "Hỗ trợ học viên",
+        href: ROUTES_PATH.SUPPORT,
+        icon: Headphones,
+      },
+    ],
+  },
   // {
   //   title: 'Hệ thống & Cài đặt',
   //   icon: Settings,

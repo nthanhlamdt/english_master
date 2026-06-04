@@ -96,20 +96,18 @@ export function SpeakingRecordingPanel({
   const hasNextSentence = currentSubtitleIndex < (lessonSubtitlesLength || 0) - 1
   if (!sentenceCurrent || (sentenceCurrent.words && sentenceCurrent.words.length === 0)) {
     return (
-      <div className="px-6 pb-6 text-center space-y-4">
+      <div className="px-6 pb-6 text-center space-y-8">
         <div className="flex items-center justify-center space-x-2">
           <Mic className="w-5 h-5 text-red-500" />
           <span className="text-lg font-medium">Ghi âm câu của bạn</span>
         </div>
 
-        <RecordingSection onRecordingComplete={handleRecordingComplete} maxDuration={maxDuration} />
-
-        {isSubmitting && (
-          <div className="flex items-center justify-center space-x-2 text-blue-600">
+        {isSubmitting ? (
+          <div className="flex items-center mt-10 justify-center space-x-2 text-blue-600">
             <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500" />
             <span>Đang chấm điểm...</span>
           </div>
-        )}
+        ): <RecordingSection onRecordingComplete={handleRecordingComplete} maxDuration={maxDuration} />}
       </div>
     )
   }

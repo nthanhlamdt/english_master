@@ -93,7 +93,6 @@ export class SpeakingController {
         createdBy: createdBy as string,
       })
 
-      console.log(result)
       res.status(200).json({
         success: true,
         message: 'Lấy danh sách bài nói thành công',
