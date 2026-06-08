@@ -30,7 +30,7 @@ export async function getListeningByIdServer(id: string): Promise<Listening | nu
 }
 
 export async function getListeningQuizzesServer(id: string): Promise<ListeningQuizDoc[]> {
-  const url = `/listening-quiz/admin/${id}`
+  const url = `/listening/${id}/quizzes/`
   const response = await fetchServer<ListeningQuizDoc[]>(url)
   return response.data || []
 }
