@@ -212,6 +212,14 @@ export async function exportWritingExcel(): Promise<Blob> {
   })
 }
 
+export async function importWritingJson(
+  writings: Partial<Writing>[],
+  skipErrors: boolean = false
+): Promise<ApiResponse<{ created?: number; updated?: number; total?: number; skipped?: number; errors?: Array<{ index: number; reason: string }> }>> {
+  const response = await AuthorizedAxios.post('/writing/import-json', { writings, skipErrors })
+  return response.data as ApiResponse<{ created?: number; updated?: number; total?: number; skipped?: number; errors?: Array<{ index: number; reason: string }> }>
+}
+
 export async function importWritingData(
   file: File,
   skipErrors: boolean = false
