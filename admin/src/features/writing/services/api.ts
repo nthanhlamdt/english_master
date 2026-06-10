@@ -1,6 +1,7 @@
-import { Writing } from '../types'
+import { Writing } from '@/features/writing/types'
 import AuthorizedAxios from '@/lib/apis/authorizrAxios'
 
+/** Shape response API (khớp lib/apis/api) */
 interface ApiResponse<T> {
   success: boolean
   message?: string
@@ -57,7 +58,6 @@ export interface WritingQueryParams {
 export interface WritingPayload {
   title: string
   description: string
-  level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
   minWords: number
   maxWords: number
   duration: number
@@ -223,18 +223,22 @@ export async function importWritingData(
   return response.data as ApiResponse<Writing[]>
 }
 
-export async function importWritingJson(
-  writings: Writing[],
-  skipErrors: boolean = false
-): Promise<ApiResponse<Writing[]>> {
-  const response = await AuthorizedAxios.post('/writing/import-json', {
-    writings,
-    skipErrors,
-  })
-  return response.data as ApiResponse<Writing[]>
+export async function getWritingOverviewStats(): Promise<ApiResponse<WritingOverviewStats>> {
+  const response = await AuthorizedAxios.get('/writing-stats/overview')
+  return response.data as ApiResponse<WritingOverviewStats>
 }
 
-export async function getWritingOverviewStats(): Promise<ApiResponse<WritingOverviewStats>> {
-  const response = await AuthorizedAxios.get('/writing/overview')
-  return response.data as ApiResponse<WritingOverviewStats>
+export async function getWritingTopicStats(): Promise<ApiResponse<WritingTopicStats[]>> {
+  const response = await AuthorizedAxios.get('/writing-stats/topics')
+  return response.data as ApiResponse<WritingTopicStats[]>
+}
+
+export async function getWritingUserStats(): Promise<ApiResponse<WritingUserStats>> {
+  const response = await AuthorizedAxios.get('/writing-stats/users')
+  return response.data as ApiResponse<WritingUserStats>
+}
+
+export async function getWritingTimeSeriesStats(): Promise<ApiResponse<WritingTimeSeriesStats>> {
+  const response = await AuthorizedAxios.get('/writing-stats/timeseries')
+  return response.data as ApiResponse<WritingTimeSeriesStats>
 }

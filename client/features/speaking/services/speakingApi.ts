@@ -51,21 +51,39 @@ export async function saveHighestSpeakingScore(
   lessonId: string,
   sentenceEvaluations: SentenceEvaluation[],
   studySession: StudySessionPayload
-): Promise<ApiResponse<{
-  isNewRecord: boolean
-  currentScore: number
-  previousBest?: number
-  progress: {
-    _id: string
-    userId: string
-    speakingId: string
-    point: number
-    progress: number
-    isCompleted: boolean
-    createdAt?: Date
-    updatedAt?: Date
-  }
-}>> {
-  const response = await authorizedAxios.post(`/speaking-scoring/users/${lessonId}/save-highest-score`, { sentenceEvaluations, studySession })
+) {
+  const formData = new FormData()
+
+  formData.append('studySession', JSON.stringify(studySession))
+
+  formData.append(
+    'sentenceEvaluations',
+    JSON.stringify(
+      sentenceEvaluations.map(item => ({
+        index: item.index,
+        score: item.score,
+        words: item.words,
+        sentence: item.sentence,
+        aiFeedback: item.aiFeedback
+      }))
+    )
+  )
+
+  sentenceEvaluations.forEach((item, index) => {
+    if (item.audioBlob) {
+      formData.append(
+        'audios',
+        new File([item.audioBlob], `sentence-${index}.webm`, {
+          type: item.audioBlob.type || 'audio/webm'
+        })
+      )
+    }
+  })
+
+  const response = await authorizedAxios.post(
+    `/speaking-scoring/users/${lessonId}/save-highest-score`,
+    formData
+  )
+
   return response.data
 }

@@ -53,6 +53,7 @@ export interface SentenceEvaluation {
   words?: AssessmentWordResult[]
   sentence?: string
   aiFeedback?: string
+  audioUrl?: string
 }
 
 export interface SpeakingLessonPageProps {

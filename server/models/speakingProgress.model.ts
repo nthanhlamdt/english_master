@@ -19,6 +19,7 @@ export interface ISpeakingProgress extends Document {
   words?: AssessmentWordResult[]
   sentence: string
   aiFeedback?: string
+  audioUrl?: string
 }
 
 // ===== SCHEMA =====
@@ -36,15 +37,16 @@ const speakingProgressSchema = new Schema<ISpeakingProgress>(
         phonemes: [
           {
             phoneme: { type: String },
-            accuracyScore: { type: Number }
-          }
-        ]
-      }
+            accuracyScore: { type: Number },
+          },
+        ],
+      },
     ],
     sentence: { type: String },
-    aiFeedback: { type: String }
+    aiFeedback: { type: String },
+    audioUrl: { type: String },
   },
-  { timestamps: true }
+  { timestamps: true },
 )
 
 // ===== MODEL =====

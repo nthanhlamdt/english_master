@@ -31,9 +31,9 @@ export function SpeakingLessonPage({ speaking }: SpeakingLessonPageInternalProps
 
   const [showFinalResults, setShowFinalResults] = useState(false)
 
-  useEffect(() => {
+   useEffect(() => {
     startSession()
-  })
+  }, [startSession])
 
   const currentSubtitle = speaking.subtitleIds[currentSubtitleIndex] || null
 
@@ -45,7 +45,7 @@ export function SpeakingLessonPage({ speaking }: SpeakingLessonPageInternalProps
       words: [],
       audioBlob: undefined,
       sentence: subtitleId.english,
-      aiFeedback: ''
+      aiFeedback: '',
     })))
     setCurrentSubtitleIndex(0)
   }

@@ -6,6 +6,9 @@ import { ISpeaking } from '../models/speaking.model'
 import ErrorHandler from '../utils/ErrorHandler'
 import { UserInfo } from '../services/auth.service'
 import { calculateStudyTimeSeconds } from '../utils/studyTime.util'
+import cloudinary from '../config/cloudinary.config'
+import { ISpeakingProgress } from '../models/speakingProgress.model'
+import fs from 'fs'
 
 export class SpeakingController {
   /*============================ TIỆN ÍCH & THỐNG KÊ ============================*/
@@ -194,22 +197,66 @@ export class SpeakingController {
     async (req: Request, res: Response, next: NextFunction) => {
       const user = req.user as UserInfo
       const { lessonId } = req.params
-      const { sentenceEvaluations, studySession } = req.body
+      const files = req.files as Express.Multer.File[]
 
-      if (!user?._id || !lessonId || !sentenceEvaluations || !studySession) {
+      if (!user?._id || !lessonId || !req.body.sentenceEvaluations || !req.body.studySession) {
         return next(new ErrorHandler('Vui lòng nhập đầy đủ thông tin', 400))
       }
 
-      if (!Array.isArray(sentenceEvaluations) || sentenceEvaluations.length === 0) {
+      const sentenceEvaluationsJson = JSON.parse(req.body.sentenceEvaluations)
+      const studySessionJson = JSON.parse(req.body.studySession)
+
+      if (!Array.isArray(sentenceEvaluationsJson) || sentenceEvaluationsJson.length === 0) {
         return next(new ErrorHandler('Dữ liệu sentenceEvaluations phải là mảng', 400))
       }
 
-      const studyTimeSeconds = calculateStudyTimeSeconds(studySession)
+      if (!Array.isArray(files) || files.length === 0) {
+        return next(new ErrorHandler('Vui lòng tải lên file âm thanh', 400))
+      }
+
+      const speakingProgresses = await Promise.all(
+        sentenceEvaluationsJson.map(async (item: any, index: number) => {
+          const file = files[index]
+
+          let audioUrl = ''
+
+          if (file) {
+            const media = await cloudinary.uploader.upload(file.path, {
+              folder: 'english-learning',
+              resource_type: 'auto',
+              transformation: [{ width: 1000, height: 1000, crop: 'limit' }, { quality: 'auto' }],
+            })
+
+            audioUrl = media.url
+
+            // Xóa file tạm sau khi đã upload lên Cloudinary
+            try {
+              if (file.path && fs.existsSync(file.path)) {
+                fs.unlinkSync(file.path)
+              }
+            } catch (error) {
+              console.log('Không thể xóa file tạm:', error)
+            }
+          }
+
+          return {
+            index: item.index,
+            score: item.score,
+            words: item.words,
+            sentence: item.sentence,
+            aiFeedback: item.aiFeedback,
+            audioUrl,
+          }
+        }) as unknown as Promise<ISpeakingProgress>[],
+      )
+
+      const studyTimeSeconds = calculateStudyTimeSeconds(studySessionJson)
+
       const result = await SpeakingService.saveHighestScore(
         user._id,
         lessonId,
         studyTimeSeconds,
-        sentenceEvaluations,
+        speakingProgresses,
       )
 
       res.status(200).json({
@@ -223,8 +270,7 @@ export class SpeakingController {
   // (USER) Chấm điểm phát âm bài nói bằng AI
   static assessPronunciationSpeaking = CatchAsyncError(
     async (req: Request, res: Response, next: NextFunction) => {
-      const { text, speakingId, studyTime } = req.body
-      const userId = req.user?._id
+      const { text } = req.body
       const audioFile = req.file as Express.Multer.File
 
       if (!audioFile || !text) {

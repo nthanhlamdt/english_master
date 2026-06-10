@@ -34,6 +34,11 @@ export function FinalResultsView({
     })
   }
 
+  const playRecordedAudioUrl = (audioUrl: string) => {
+    const audio = new Audio(audioUrl)
+    audio.play()
+  }
+
   const handleRetry = () => {
     if (!onRetry) {
       router.replace(`/skills/speaking/${speakingId}`)
@@ -66,6 +71,20 @@ export function FinalResultsView({
                       <div className="mb-2">
                         <Button
                           onClick={() => playRecordedAudio(result.audioBlob)}
+                          variant="outline"
+                          size="sm"
+                          className="gap-2 rounded-xl border-slate-300 hover:bg-white"
+                        >
+                          <Volume2 className="h-4 w-4" />
+                          Nghe lại giọng của bạn
+                        </Button>
+                      </div>
+                    )}
+
+                    {result.audioUrl && (
+                      <div className="mb-2">
+                        <Button
+                          onClick={() => playRecordedAudioUrl(result.audioUrl!)}
                           variant="outline"
                           size="sm"
                           className="gap-2 rounded-xl border-slate-300 hover:bg-white"
