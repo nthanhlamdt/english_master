@@ -1,19 +1,23 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, Dispatch, SetStateAction } from 'react'
 import { CheckCircle2, XCircle, ChevronRight, AlertCircle, Lightbulb, Loader2 } from 'lucide-react'
 import { IQuiz, IQuizResultData } from '@/features/quizz/types'
 import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { useRouter } from 'next/navigation'
 
 interface QuizPanelProps {
   quizzes: IQuiz[]
   onSubmit: (results: IQuizResultData[]) => Promise<void>
+  answers: Record<string, string>
+  setAnswers: Dispatch<SetStateAction<Record<string, string>>>
 }
 
-export default function QuizPanel({ quizzes, onSubmit }: QuizPanelProps) {
-  const [answers, setAnswers] = useState<Record<string, string>>({})
+export default function QuizPanel({ quizzes, onSubmit, answers, setAnswers }: QuizPanelProps) {
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const router = useRouter()
 
   const answeredCount = Object.keys(answers).length
   const allAnswered = answeredCount === quizzes.length
@@ -126,9 +130,8 @@ export default function QuizPanel({ quizzes, onSubmit }: QuizPanelProps) {
                     </p>
                   </div>
                 </div>
-
                 {/* Options Grid / Input Field */}
-                <div className="pl-14">
+                <div>
                   {quiz.type === 'Fill in the blank' ? (
                     <div className="relative group/input">
                       <Input
@@ -220,7 +223,7 @@ export default function QuizPanel({ quizzes, onSubmit }: QuizPanelProps) {
 
                 {/* Explanation Section */}
                 {submitted && result && quiz.explanation && (
-                  <div className={`ml-14 rounded-2xl p-4 text-[13px] leading-relaxed flex items-start gap-3 border animate-in slide-in-from-top-2 duration-500 ${result.isCorrect
+                  <div className={`rounded-2xl p-4 text-[13px] leading-relaxed flex items-start gap-3 border animate-in slide-in-from-top-2 duration-500 ${result.isCorrect
                     ? 'bg-green-50/50 text-green-800 border-green-100'
                     : 'bg-amber-50/50 text-amber-800 border-amber-100'
                     }`}>
@@ -233,6 +236,7 @@ export default function QuizPanel({ quizzes, onSubmit }: QuizPanelProps) {
                     </div>
                   </div>
                 )}
+
               </div>
             </div>
           )
@@ -271,12 +275,15 @@ export default function QuizPanel({ quizzes, onSubmit }: QuizPanelProps) {
             </button>
           </div>
         ) : (
-          <button
-            onClick={() => window.location.reload()}
-            className="w-full py-4 rounded-2xl bg-slate-900 text-white text-sm font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 flex items-center justify-center gap-2"
-          >
-            Thử lại bài học
-          </button>
+          <div className='flex items-center gap-2'>
+            <Button variant={'outline'} className='w-full' onClick={() => router.push("/skills/reading")}>
+              Trở về
+            </Button>
+            <Button className='w-full' onClick={() => router.refresh()}            >
+              Thử lại
+            </Button>
+          </div>
+
         )}
       </div>
     </div>

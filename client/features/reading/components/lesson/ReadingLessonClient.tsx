@@ -19,6 +19,7 @@ interface ReadingLessonClientProps {
 
 export function ReadingLessonClient({ reading }: ReadingLessonClientProps) {
   const [activeTab, setActiveTab] = useState("passage")
+  const [answers, setAnswers] = useState<Record<string, string>>({})
   const { startSession, getSessionPayload } = useStudySession()
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export function ReadingLessonClient({ reading }: ReadingLessonClientProps) {
 
       <main className="flex-1 flex overflow-hidden">
         {/* Desktop View: Side by side */}
-        <div className="hidden md:flex flex-1 flex-row h-full max-w-[1800px] mx-auto w-full gap-4 p-4 overflow-hidden">
+        <div className="hidden xl:flex flex-1 flex-row h-full max-w-[1800px] mx-auto w-full gap-4 p-4 overflow-hidden">
           {/* Left: Passage Section */}
           <section className="flex-1 min-h-0">
             <PassageSection
@@ -55,16 +56,18 @@ export function ReadingLessonClient({ reading }: ReadingLessonClientProps) {
           </section>
 
           {/* Right: Question Section */}
-          <section className="w-full md:w-[450px] lg:w-[500px] shrink-0 min-h-0 flex flex-col">
+          <section className="w-full xl:w-[450px] lg:w-[500px] shrink-0 min-h-0 flex flex-col">
             <QuizPanel
               quizzes={reading.quizzes}
               onSubmit={handleSubmitQuiz}
+              answers={answers}
+              setAnswers={setAnswers}
             />
           </section>
         </div>
 
         {/* Mobile View: Tabs */}
-        <div className="flex md:hidden flex-1 flex-col h-full w-full overflow-hidden">
+        <div className="flex xl:hidden flex-1 flex-col h-full w-full overflow-hidden">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
             <div className="px-3 py-2 bg-white border-b border-slate-200">
               <TabsList className="grid w-full grid-cols-2 bg-slate-100/50 p-1 h-10 rounded-lg">
@@ -99,6 +102,8 @@ export function ReadingLessonClient({ reading }: ReadingLessonClientProps) {
                 <QuizPanel
                   quizzes={reading.quizzes}
                   onSubmit={handleSubmitQuiz}
+                  answers={answers}
+                  setAnswers={setAnswers}
                 />
               </TabsContent>
             </div>

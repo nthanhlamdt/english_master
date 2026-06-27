@@ -19,7 +19,7 @@ interface ListeningLessonProps {
   onRetry?: () => void
 }
 
-export function ListeningLesson({ listening, formDataDictationResult, setFormDataDictationResult, handleSubmit, onRetry }: ListeningLessonProps) {
+export function ListeningLesson({ listening, formDataDictationResult, setFormDataDictationResult, handleSubmit }: ListeningLessonProps) {
   return (
     <div>
       <HeaderLesson
@@ -29,7 +29,6 @@ export function ListeningLesson({ listening, formDataDictationResult, setFormDat
 
       <div className='space-y-4'>
         <DictationStepWithVi
-          listeningId={listening._id}
           audioUrl={listening?.audio || ''}
           subtitleEn={listening?.subtitle || ''}
           subtitleVi={listening?.subtitleVi || ''}
@@ -37,7 +36,6 @@ export function ListeningLesson({ listening, formDataDictationResult, setFormDat
           formDataDictationResult={formDataDictationResult}
           setFormDataDictationResult={setFormDataDictationResult}
           handleSubmit={handleSubmit}
-          onRetry={onRetry}
         />
       </div>
     </div>

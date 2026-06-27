@@ -9,7 +9,6 @@ import { Eye, EyeOff, RefreshCcw, CheckCircle } from 'lucide-react'
 import { diffWords } from 'diff'
 
 interface DictationStepWithViProps {
-  listeningId: string
   audioUrl: string
   subtitleEn: string
   subtitleVi: string
@@ -25,7 +24,6 @@ interface DictationStepWithViProps {
     removed?: boolean
   }[]) => void
   handleSubmit: () => void
-  onRetry?: () => void
 }
 
 const sanitizeSubtitleForDictation = (text: string) =>
@@ -37,14 +35,12 @@ const sanitizeSubtitleForDictation = (text: string) =>
     .join('\n')
 
 export function DictationStepWithVi({
-  listeningId,
   audioUrl,
   subtitleEn,
   subtitleVi,
   formDataDictationResult,
   setFormDataDictationResult,
   handleSubmit,
-  onRetry
 }: DictationStepWithViProps) {
   const router = useRouter()
   const normalizedSubtitleEn = sanitizeSubtitleForDictation(subtitleEn)
@@ -127,17 +123,7 @@ export function DictationStepWithVi({
 
   // Handle retry
   const handleRetry = () => {
-    if (!onRetry) {
-      router.replace(`/skills/listening/${listeningId}`)
-    }
-    else {
-      setInputText('')
-      setFormDataDictationResult([])
-      setHasStarted(false)
-      setIsCompleted(false)
-      setShowSubtitleVi(false)
-      onRetry()
-    }
+    router.replace(`/skills/listening`)
   }
 
   // Format the diff result into lines for rendering
@@ -289,7 +275,7 @@ export function DictationStepWithVi({
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition"
                 >
                   <RefreshCcw className="w-4 h-4" />
-                  Làm lại
+                  Trở lại
                 </button>
                 <button
                   onClick={handleGoToResultPage}
