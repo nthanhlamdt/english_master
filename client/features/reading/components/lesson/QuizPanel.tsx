@@ -283,7 +283,6 @@ export default function QuizPanel({ quizzes, onSubmit, answers, setAnswers }: Qu
               Thử lại
             </Button>
           </div>
-
         )}
       </div>
     </div>

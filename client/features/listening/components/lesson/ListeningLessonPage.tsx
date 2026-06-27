@@ -17,6 +17,7 @@ export function ListeningLessonPage({ listening }: props) {
   const { startSession, getSessionPayload } = useStudySession()
 
   const [currenPage, setCurrenPage] = useState<'dictation' | 'quiz' | 'result'>('quiz')
+  const [isLoading, setIsLoading] = useState(false)
   const [formDataQuizResult, setFormDataQuizResult] = useState<IQuizResultData[]>(
     (listening.quizzes || []).map((quiz, index) => ({
       questionNumber: index + 1,
@@ -42,10 +43,14 @@ export function ListeningLessonPage({ listening }: props) {
 
   const handleSubmit = async () => {
     const studySession = getSessionPayload()
+    setIsLoading(true)
     await doListeningQuiz(listening._id, formDataDictationResult, formDataQuizResult, studySession)
       .then(() => {
         toast.success('Chúc mừng bạn đã hoàn thành bài nghe')
         setCurrenPage('result')
+      })
+      .finally(() => {
+        setIsLoading(false)
       })
   }
 
@@ -69,6 +74,7 @@ export function ListeningLessonPage({ listening }: props) {
         formDataDictationResult={formDataDictationResult}
         setFormDataDictationResult={setFormDataDictationResult}
         handleSubmit={handleSubmit}
+        isLoading={isLoading}
         onRetry={onRetry}
       />
     )
@@ -107,6 +113,8 @@ export function ListeningLessonPage({ listening }: props) {
 
   const progress = Math.round(progressQuiz + progressDictionary)
 
+  const studySession = getSessionPayload()
+
   const result: IListeningProgress = {
     progress: progress,
     point: correctDictation,
@@ -114,11 +122,12 @@ export function ListeningLessonPage({ listening }: props) {
     quizPoint: correctQuiz,
     quizTotal: formDataQuizResult.length,
     quizProgress: formDataQuizResult.length ? correctQuiz / formDataQuizResult.length * 100 : 0,
-    time: 0,
+    time: (new Date(studySession.endedAt).getTime() - new Date(studySession.startedAt).getTime()) / 1000,
     date: new Date(),
     result: formDataDictationResult,
     listeningId: listening,
   }
+
   if (currenPage === 'result') {
     return <ResultListening
       result={result}

@@ -24,6 +24,7 @@ interface DictationStepWithViProps {
     removed?: boolean
   }[]) => void
   handleSubmit: () => void
+  isLoading: boolean
 }
 
 const sanitizeSubtitleForDictation = (text: string) =>
@@ -41,6 +42,7 @@ export function DictationStepWithVi({
   formDataDictationResult,
   setFormDataDictationResult,
   handleSubmit,
+  isLoading
 }: DictationStepWithViProps) {
   const router = useRouter()
   const normalizedSubtitleEn = sanitizeSubtitleForDictation(subtitleEn)
@@ -278,11 +280,22 @@ export function DictationStepWithVi({
                   Trở lại
                 </button>
                 <button
+                  disabled={isLoading}
                   onClick={handleGoToResultPage}
                   className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition shadow-sm"
                 >
-                  <CheckCircle className="w-4 h-4" />
-                  Hoàn thành
+                  {
+                    !isLoading ? (
+                      <>
+                        <CheckCircle className="w-4 h-4" />
+                        Hoàn thành
+                      </>
+                    ) : (
+                      <>
+                        ...Đang lưu
+                      </>
+                    )
+                  }
                 </button>
               </div>
             </div>

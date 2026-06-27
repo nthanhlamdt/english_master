@@ -17,9 +17,10 @@ interface ListeningLessonProps {
   }[]) => void
   handleSubmit: () => void
   onRetry?: () => void
+  isLoading: boolean
 }
 
-export function ListeningLesson({ listening, formDataDictationResult, setFormDataDictationResult, handleSubmit }: ListeningLessonProps) {
+export function ListeningLesson({ listening, formDataDictationResult, setFormDataDictationResult, handleSubmit, isLoading }: ListeningLessonProps) {
   return (
     <div>
       <HeaderLesson
@@ -36,6 +37,7 @@ export function ListeningLesson({ listening, formDataDictationResult, setFormDat
           formDataDictationResult={formDataDictationResult}
           setFormDataDictationResult={setFormDataDictationResult}
           handleSubmit={handleSubmit}
+          isLoading={isLoading}
         />
       </div>
     </div>
