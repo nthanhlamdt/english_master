@@ -6,6 +6,7 @@ export interface GrammarTopic {
   progress: number
   isVipRequired?: boolean
   isResult: boolean
+  isCompleted?: boolean
 }
 
 export type StudyStage = 'theory' | 'practice'
