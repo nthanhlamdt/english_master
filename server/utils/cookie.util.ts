@@ -1,76 +1,64 @@
-import { Response } from 'express'
+import { Response, CookieOptions } from 'express'
 
-const normalizeOrigin = (value?: string) =>
-  value
-    ?.trim()
-    .replace(/^['"`]+|['"`]+$/g, '')
-    .replace(/\/$/, '')
-    .trim()
+type AuthRole = 'admin' | 'user' | 'content'
 
-const getCookieDomain = (): string | undefined => {
-  if (process.env.NODE_ENV !== 'production') return undefined
+const isProduction = process.env.NODE_ENV === 'production'
 
-  const raw =
-    process.env.COOKIE_DOMAIN || process.env.CLIENT_BASE_URL || process.env.ADMIN_BASE_URL || ''
+const getSameSite = (): CookieOptions['sameSite'] => (isProduction ? 'none' : 'lax')
 
-  const normalized = normalizeOrigin(raw)
-  if (!normalized) return undefined
+const getPositiveNumber = (value: string | undefined, fallback: number): number => {
+  const parsed = Number(value)
 
-  try {
-    const hostname = new URL(normalized).hostname.toLowerCase()
-    if (hostname === 'localhost' || hostname === '127.0.0.1') return undefined
-    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)) return undefined
-
-    const base = hostname.startsWith('www.') ? hostname.slice(4) : hostname
-    return base.startsWith('.') ? base : `.${base}`
-  } catch {
-    const host = normalized
-      .replace(/^https?:\/\//, '')
-      .split('/')[0]
-      .toLowerCase()
-    if (!host || host === 'localhost' || host === '127.0.0.1') return undefined
-    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return undefined
-    const base = host.startsWith('www.') ? host.slice(4) : host
-    return base.startsWith('.') ? base : `.${base}`
-  }
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
 }
 
-const getSameSite = () => {
-  if (process.env.NODE_ENV === 'production') return 'none' as const
-  return 'lax' as const
-}
+// JWT_EXPIRES_IN: số phút, mặc định 30 phút
+const getAccessTokenMaxAge = (): number =>
+  getPositiveNumber(process.env.JWT_EXPIRES_IN, 30) * 60 * 1000
+
+// JWT_REFRESH_EXPIRES_IN: số ngày, mặc định 7 ngày
+const getRefreshTokenMaxAge = (): number =>
+  getPositiveNumber(process.env.JWT_REFRESH_EXPIRES_IN, 7) * 24 * 60 * 60 * 1000
+
+const getCookieOptions = (): CookieOptions => ({
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: getSameSite(),
+  path: '/',
+  // Không đặt domain: cookie chỉ thuộc domain của API.
+})
+
+const getCookieRole = (role: AuthRole): 'admin' | 'user' => (role === 'content' ? 'admin' : role)
 
 export class CookieUtil {
-  // Đặt Access Token vào cookie
-  static setAccessTokenCookie(res: Response, token: string, role: 'admin' | 'user' | 'content') {
+  /**
+   * Đặt access token vào cookie.
+   */
+  static setAccessTokenCookie(res: Response, token: string, role: AuthRole): void {
     res.cookie(`access_token_${role}`, token, {
-      httpOnly: true, // Không thể truy cập từ client (chống XSS)
-      secure: process.env.NODE_ENV === 'production', // Chỉ gửi qua HTTPS ở production
-      sameSite: getSameSite(),
-      domain: getCookieDomain(),
-      maxAge: (process.env.JWT_EXPIRES_IN as unknown as number) * 60 * 1000 || 30 * 60 * 1000, //Hết hạn sau 30 phút
-      path: '/', // Áp dụng cho tất cả đường dẫn
+      ...getCookieOptions(),
+      maxAge: getAccessTokenMaxAge(),
     })
   }
 
-  // Đặt refresh token vào cookie
-  static setRefreshTokenCookie(res: Response, token: string, role: 'admin' | 'user' | 'content') {
+  /**
+   * Đặt refresh token vào cookie.
+   */
+  static setRefreshTokenCookie(res: Response, token: string, role: AuthRole): void {
     res.cookie(`refresh_token_${role}`, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: getSameSite(),
-      domain: getCookieDomain(),
-      maxAge:
-        (process.env.JWT_REFRESH_EXPIRES_IN as unknown as number) * 24 * 60 * 60 * 1000 ||
-        7 * 24 * 60 * 60 * 1000, // ⏰ Hết hạn sau 7 ngày
-      path: '/',
+      ...getCookieOptions(),
+      maxAge: getRefreshTokenMaxAge(),
     })
   }
 
-  // Xóa tất cả cookies xác thực (khi đăng xuất)
-  static clearAuthCookies(res: Response, role: 'admin' | 'user' | 'content') {
-    const opts = { path: '/', domain: getCookieDomain() }
-    res.clearCookie(`access_token_${role === 'content' ? 'admin' : role}`, opts)
-    res.clearCookie(`refresh_token_${role === 'content' ? 'admin' : role}`, opts)
+  /**
+   * Xóa cookie xác thực khi đăng xuất.
+   */
+  static clearAuthCookies(res: Response, role: AuthRole): void {
+    const cookieRole = getCookieRole(role)
+    const options = getCookieOptions()
+
+    res.clearCookie(`access_token_${cookieRole}`, options)
+    res.clearCookie(`refresh_token_${cookieRole}`, options)
   }
 }
