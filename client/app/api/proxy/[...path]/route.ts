@@ -6,7 +6,7 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 // Chỉ cho phép chuyển tiếp tới backend cố định (không phải open proxy).
-const BACKEND_URL = (process.env.BACKEND_URL || 'http://localhost:8000/api').replace(/\/+$/, '')
+const BACKEND_URL = (process.env.SERVER_BASE_URL || 'http://localhost:8000/api').replace(/\/+$/, '')
 
 // Header hop-by-hop: không được chuyển tiếp qua proxy.
 const HOP_BY_HOP_HEADERS = new Set([
