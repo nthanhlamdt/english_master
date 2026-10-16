@@ -2,7 +2,9 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios"
 import { toast } from "react-toastify"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_SERVER_BASE_URL || "http://localhost:8000/api"
+// Gọi qua Route Handler cùng origin để cookie xác thực được đặt/đọc trên domain frontend.
+// Route Handler này chuyển tiếp tới BACKEND_URL (xem app/api/proxy/[...path]/route.ts).
+const API_BASE_URL = "/api/proxy"
 
 let isRefreshing = false
 let pendingRequests: (() => void)[] = []
